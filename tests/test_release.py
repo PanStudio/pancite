@@ -73,21 +73,12 @@ async def test_pancode_pack_pins_release_and_declares_every_tool_read():
     assert server["toolActionClasses"] == {tool.name: "read" for tool in listing.tools}
 
 
-def test_generated_release_metadata_and_inventory_are_current():
-    for script in ("prepare_release.py", "marketplaces.py"):
-        subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / script), "--check"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-    data = read("release/marketplaces.json")
-    entries = data["entries"]
-    assert len({e["id"] for e in entries}) == len(entries)
-    assert all(e["evidence_urls"] and e["next_step"] for e in entries)
-    assert all(
-        e["status"] in {"not_submitted", "submitted", "listed", "declined", "deferred"}
-        for e in entries
+def test_generated_release_metadata_is_current():
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "prepare_release.py"), "--check"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=5,
     )

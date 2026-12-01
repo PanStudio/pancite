@@ -5,6 +5,9 @@
 - The 0.1 Python compatibility surface is gone: the `pancite.llm_factory`, `pancite.elicitation`
   and `pancite.tools` modules and the `legacy-ai` extra. The MCP server never used them. Python
   callers use `pancite.service.ResearchService`.
+- The per-release notes, publication records, launch kit and 41-channel marketplace tracker
+  (`docs/release/`, `release/marketplace*.json|csv`, `scripts/marketplaces.py`) are removed.
+  This changelog is the release history and `docs/release/README.md` the release checklist.
 - The CLI no longer reads `./.env` from the directory it is launched in. A `.env` there belongs to
   whatever project the MCP client started in, and could silently supply or override provider
   keys. Name a file with `--env-file PATH`, or pass variables through the client's `env` block.
