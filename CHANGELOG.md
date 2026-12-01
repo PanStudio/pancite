@@ -26,10 +26,14 @@
   icon files.
 - 2026-07-28 clients no longer see `listChanged` or `resources.subscribe`: PanCite's lists never
   change and it publishes nothing, so the unused `subscriptions/listen` handler is gone.
-- Skills over MCP (`io.modelcontextprotocol/skills`): `skills/list` and `skills/get` serve
-  `evidence-policy`, `research-workflows`, `literature-review` and `bibliography-audit`, with
-  each `SKILL.md` readable at `skill://pancite/<name>/SKILL.md` and listed with its SHA-256
-  digest and byte size. Clients on earlier protocol versions see the files as plain resources.
+- Skills over MCP (`io.modelcontextprotocol/skills`): `skills/list` and `skills/get` serve the
+  `evidence-policy` Agent Skill, readable at `skill://pancite/evidence-policy/SKILL.md` and
+  listed with its SHA-256 digest and byte size. Clients on earlier protocol versions see the
+  file as a plain resource. Workflow skills live once, in PanCode's hub `literature` Agent
+  Plugin. The evidence policy now also states source fit, verification statuses, open-access
+  results and task behaviour.
+- The `pancite://workflows` resource is removed; its server facts moved into
+  `pancite://methodology`.
 - Experimental file arguments (`io.modelcontextprotocol/files` draft): `verify-citation` accepts a
   `file` holding one BibTeX entry, RIS record, CSL-JSON item or identifier, and
   `enhance-citation` a BibTeX file, sent inline as base64 up to 100,000 bytes. The server

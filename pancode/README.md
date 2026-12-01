@@ -66,7 +66,9 @@ host's own environment or secret settings; none are bundled here.
 Every lookup needs network. Inside a PanCode fleet worker the server reaches the network only
 after `pancode mcp trust pancite --network`.
 
-## The literature pack
+## The literature Agent Plugin
 
-PanCode's first-party literature pack declares this server under its former id, `cite-nexus`.
-Install one of the two packs; with both installed, PanCode starts two copies of the server.
+This plugin carries the server and the `evidence-policy` Agent Skill the server serves. The
+workflow skills that use it, such as `citation-check` and `arxiv-literature`, live in PanCode's
+hub `literature` Agent Plugin. While the hub still lists this server under its former id,
+`cite-nexus`, installing both starts two copies of the server.
