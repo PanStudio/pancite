@@ -1,6 +1,6 @@
 [project]
 name = "pancite"
-version = "0.3.0"
+version = "0.4.0"
 description = "Evidence-backed scholarly discovery and citation tools for MCP, from open metadata to institutional databases."
 readme = "README.md"
 requires-python = ">=3.11"

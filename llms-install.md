@@ -1,14 +1,14 @@
-# Installing PanCite 0.3.0
+# Installing PanCite 0.4.0
 
 This is installation guidance, not permission to change a user's client configuration.
 Use the user's chosen scope and the client's supported configuration mechanism.
-Use the pinned `pancite==0.3.0` package from PyPI.
+Use the pinned `pancite==0.4.0` package from PyPI.
 
 1. Check Python 3.11+ and uv are available.
-2. Run `uvx --from pancite==0.3.0 pancite --version`.
-3. Run `uvx --from pancite==0.3.0 pancite --no-env-file --list-providers`.
+2. Run `uvx --from pancite==0.4.0 pancite --version`.
+3. Run `uvx --from pancite==0.4.0 pancite --no-env-file --list-providers`.
 4. Configure an MCP stdio connection with executable `uvx` and separate arguments
-   `--from`, `pancite==0.3.0`, `pancite`, `--no-env-file`.
+   `--from`, `pancite==0.4.0`, `pancite`, `--no-env-file`.
    Use an absolute uvx executable path if the client has a restricted PATH.
 5. Restart that connection, list tools, and call `list-providers`. Expect 12 tools and ten
    provider entries. No API key is required and no provider call is needed for this check.

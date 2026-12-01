@@ -3,7 +3,7 @@
   "name": "io.github.PanStudio/pancite",
   "title": "PanCite",
   "description": "Search scholarly sources, verify references, and export citations with traceable evidence.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "repository": {
     "url": "https://github.com/PanStudio/pancite",
     "source": "github"
@@ -11,14 +11,14 @@
   "websiteUrl": "https://github.com/PanStudio/pancite",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/PanStudio/pancite/v0.3.0/assets/pancite.svg",
+      "src": "https://raw.githubusercontent.com/PanStudio/pancite/v0.4.0/assets/pancite.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"
       ]
     },
     {
-      "src": "https://raw.githubusercontent.com/PanStudio/pancite/v0.3.0/assets/pancite-400.png",
+      "src": "https://raw.githubusercontent.com/PanStudio/pancite/v0.4.0/assets/pancite-400.png",
       "mimeType": "image/png",
       "sizes": [
         "400x400"
@@ -29,7 +29,7 @@
     {
       "registryType": "pypi",
       "identifier": "pancite",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
