@@ -4,8 +4,8 @@
 The companion links PanWrite's existing citation-search command to PanCite through real MCP
 stdio, preserving provenance and candidate status. PanCite 0.3.0 includes the companion.
 PanCite 0.3.0 speaks `pancite.panwrite/v1` and returns each source record in `pancite`. Use a
-PanWrite release that selects `--backend=pancite` and reads `PANWRITE_PANCITE_COMMAND`; WTF-P
-releases built for `cite-nexus.wtfp/v1` do not work with this release.
+PanWrite release that selects `--backend=pancite` and reads `PANWRITE_PANCITE_COMMAND`; earlier
+releases built for the `cite-nexus.wtfp/v1` protocol do not work with this release.
 
 ## Install the companion
 
@@ -37,7 +37,7 @@ Set the companion path in the environment launching PanWrite, using your actual 
 
 ```bash
 export PANWRITE_PANCITE_COMMAND=/absolute/path/to/pancite/.venv/bin/pancite-panwrite
-node ../panwrite/vendors/plugin/tools/wtfp-tool.js citation-search \
+node ../panwrite/pancode/plugin/tools/panwrite-tool.js citation-search \
   --backend=pancite --query="reproducible research" --limit=5 --timeout=30
 ```
 
@@ -57,7 +57,7 @@ support before adopting a reference in the manuscript.
 
 PanWrite owns bibliography files, project state and user approval. PanCite returns records
 without writing to the project. A title search remains a set of candidates, even when a
-provider supplies a DOI. Candidate BibTeX never adds `wtfp_status=official`. Citation counts
+provider supplies a DOI. Candidate BibTeX never adds `panwrite_status=official`. Citation counts
 remain separate observations, and the backend preserves provider order rather than inventing
 an impact or relevance score. Only `--intent=balanced` is supported on this backend.
 
@@ -80,7 +80,7 @@ providers before the displayed `limit` applies:
 
 ## Host support and optional native MCP connection
 
-PanWrite's bounded dispatcher is bound on Clio and Claude Code. Its other five host projections
+PanWrite's bounded dispatcher is bound on PanCode and Claude Code. Its other five host projections
 retain their existing unavailable-action behavior. Shipping the helper in every generated
 envelope does not certify shell execution or native MCP lifecycle on every host. Process and
 integration tests qualify the paired PanWrite workflow on Linux. Installed PanCite wheel and

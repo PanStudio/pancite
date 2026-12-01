@@ -54,7 +54,7 @@ not whether a paper supports a manuscript claim.
 ## PanWrite reports that the action is unavailable
 
 Use the prepared PanWrite checkout and a host with its bounded dispatcher binding.
-Clio and Claude Code currently have that binding. The companion does not remove
+PanCode and Claude Code currently have that binding. The companion does not remove
 blockers on other hosts. Native PanCite MCP tools may still be configured directly
 in those clients, independently of the PanWrite workflow's availability contract.
 

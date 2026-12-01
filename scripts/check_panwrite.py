@@ -53,9 +53,9 @@ def main() -> None:
         )
         bridge.chmod(0o700)
         env = {"PATH": os.environ.get("PATH", ""), "PANWRITE_PANCITE_COMMAND": str(bridge)}
-        # Exercise both hosts with an established tool.execute binding.
-        for target in ("plugin", "claude"):
-            dispatcher = args.panwrite_root.resolve() / "vendors" / target / "tools/wtfp-tool.js"
+        # Exercise both hosts with an established tool.execute binding: PanCode and Claude Code.
+        for target in ("pancode/plugin", "vendors/claude"):
+            dispatcher = args.panwrite_root.resolve() / target / "tools/panwrite-tool.js"
             command = [
                 node,
                 str(dispatcher),
@@ -79,7 +79,7 @@ def main() -> None:
             paper = data["results"][0]
             assert paper["verification"] == "candidate"
             assert paper["pancite"]["sources"][0]["provider"] == "crossref"
-            assert "citationCount" not in paper and "wtfp_status" not in paper["bibtex"]
+            assert "citationCount" not in paper and "panwrite_status" not in paper["bibtex"]
             assert data["metadata"]["errors"] == []
             offline = subprocess.run(
                 [*command, "--offline"],
