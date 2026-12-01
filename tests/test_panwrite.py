@@ -30,7 +30,7 @@ async def test_bridge_preserves_candidate_evidence_and_never_ranks_counts(record
     paper = data["results"][0]
     assert paper["verification"] == "candidate"
     assert "citationCount" not in paper
-    assert "wtfp_status" not in paper["bibtex"]
+    assert "panwrite_status" not in paper["bibtex"]
     assert paper["pancite"]["sources"][0]["provider"] == "crossref"
     assert paper["pancite"]["field_sources"]["title"] == ["crossref"]
     assert data["metadata"]["errors"] == []

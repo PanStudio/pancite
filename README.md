@@ -78,9 +78,10 @@ Connect to `http://127.0.0.1:8000/mcp`. The CLI binds only to loopback and serve
 boundary. A public, multi-user deployment needs authentication, credential isolation and its
 own deployment integration; the CLI does not supply those features.
 
-### PanCode
+### Agent Plugin
 
-The `pancode/` directory is a PanCode pack that launches this release with `uvx`:
+The `pancode/` directory is PanCite's Agent Plugin. It launches this release with `uvx` in
+PanCode, Claude Code and Codex. In PanCode:
 
 ```bash
 pancode hub install <checkout>/pancode --user
@@ -90,7 +91,7 @@ pancode mcp trust pancite --surface   # prints the digest; repeat with --hash <d
 
 PanCode passes the server no key from your shell. Keyed providers need your own user-scope
 declaration with the keys in its `env`. See the
-[pack page](https://github.com/PanStudio/pancite/blob/master/pancode/README.md).
+[plugin page](https://github.com/PanStudio/pancite/blob/master/pancode/README.md).
 
 ## Sources and access
 
@@ -268,7 +269,6 @@ uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
 uv run mypy src/pancite
 uv run python scripts/prepare_release.py --check
-uv run python scripts/marketplaces.py --check
 uv run pytest -q
 uv build
 ```
@@ -296,10 +296,6 @@ directly), and a restart loses them. Any client holding a task ID can read or ca
 Other clients get the result directly, with progress and cancellation. [The roadmap](https://github.com/PanStudio/pancite/blob/v0.3.0/docs/product-direction.md) describes the criteria for adding durable
 tasks, local libraries and further licensed providers.
 
-The [launch kit](https://github.com/PanStudio/pancite/blob/v0.3.0/docs/release/launch-kit.md) includes positioning, listing copy, a demo script,
-and promotional drafts. The [marketplace inventory](https://github.com/PanStudio/pancite/blob/v0.3.0/docs/release/marketplaces.md) tracks 41
-channels and leads, including verified routes, duplicate channels and inactive or unresolved
-sites. Source metadata, portable plugin manifests and image assets are prepared for review.
 See [data handling](https://github.com/PanStudio/pancite/blob/v0.3.0/docs/data-handling.md) before configuring optional providers or hosting.
 
 ## License

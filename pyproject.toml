@@ -32,16 +32,12 @@ build-backend = "hatchling.build"
 pancite = "pancite:main"
 pancite-panwrite = "pancite.panwrite:run"
 
-[project.optional-dependencies]
-legacy-ai = ["litellm>=1.82.1,<2", "requests>=2.32,<3"]
-
 [dependency-groups]
 dev = [
     "pytest>=8.4,<10",
     "pytest-asyncio>=1.0,<2",
     "ruff>=0.12,<1",
     "mypy>=1.17,<2",
-    "types-requests>=2.32,<3",
     "jsonschema>=4.25,<5",
 ]
 
@@ -72,4 +68,4 @@ ignore_missing_imports = true
 packages = ["src/pancite"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "scripts", "docs", "assets", "release", "packaging", "server.json", "llms-install.md", "README.md", "LICENSE", "NOTICE", "pyproject.toml", "uv.lock", ".env.example", "CHANGELOG.md", "CONTRIBUTING.md"]
+include = ["src", "tests", "scripts", "docs", "assets", "release", "pancode", "server.json", "llms-install.md", "README.md", "LICENSE", "NOTICE", "pyproject.toml", "uv.lock", ".env.example", "CHANGELOG.md", "CONTRIBUTING.md"]

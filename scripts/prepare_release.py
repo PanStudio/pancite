@@ -24,13 +24,17 @@ PANCODE_READ_TOOLS = (
 )
 
 PANCODE_README = """\
-# PanCite for PanCode
+# PanCite Agent Plugin
 
-This pack runs the PanCite MCP server in PanCode. PanCite is licensed under Apache-2.0.
+This Agent Plugin runs the PanCite MCP server. One directory serves PanCode, Claude Code and
+Codex: `plugin.json` and `mcp.json` are the Agent Plugins 1.0.0 manifests PanCode reads, and
+`.claude-plugin/`, `.codex-plugin/` and `.mcp.json` are the manifests those hosts read. The
+plugin carries content only and runs no code inside its host. PanCite is licensed under
+Apache-2.0.
 
 ## Install
 
-From PanHub, once the pack is listed:
+From the hub, once it lists this Agent Plugin:
 
 ```bash
 pancode hub install plugin:pancite
@@ -59,7 +63,7 @@ pancode mcp trust pancite --surface
 exact version pins uv's input, not the bytes PyPI serves for it. The first launch needs PyPI
 to install the package into uv's cache; later launches reuse that cache. `uvx` must be on
 `PATH`. The server reads only its process environment and never a `.env` file in the
-pack directory.
+plugin directory.
 
 ## Action classes
 
@@ -67,32 +71,48 @@ Every tool is declared `read`, so lookups run without asking. No tool writes a f
 file path or changes state outside the server's process: the server queries fixed scholarly
 API hosts, formats BibTeX the caller supplies, reports its own provider configuration, and
 caches metadata in process only. A tool a later PanCite release adds stays `unknown`, which
-asks, until this pack lists it.
+asks, until this plugin lists it.
 
 ## Keys and provider terms
 
 PanCode passes an MCP server only a safe allowlist of environment variables, so no credential
-in your shell reaches this server, and the pack sets none. The free providers need no key. To
+in your shell reaches this server, and the plugin sets none. The free providers need no key. To
 use a keyed or metered provider, write your own user-scope server declaration with the keys in
 its `env`. Choosing such a provider accepts that provider's terms; see
 [providers](https://github.com/PanStudio/pancite/blob/v{version}/docs/providers.md).
+
+## Claude Code and Codex
+
+Both hosts load this directory unchanged and start the server from `.mcp.json` with the same
+pinned `uvx` launch, without PanCode's action classes. Pass optional provider keys through the
+host's own environment or secret settings; none are bundled here.
 
 ## Network
 
 Every lookup needs network. Inside a PanCode fleet worker the server reaches the network only
 after `pancode mcp trust pancite --network`.
 
-## The literature pack
+## Skills
 
-PanCode's first-party literature pack declares this server under its former id, `cite-nexus`.
-Install one of the two packs; with both installed, PanCode starts two copies of the server.
+PanCite owns its Agent Skills and ships them over MCP to every client that supports MCP skills,
+so this plugin bundles no `SKILL.md`. The server serves `evidence-policy`, `research-workflows`,
+`literature-review` and `bibliography-audit` over `skills/list`, plus the `literature-review`
+and `bibliography-audit` prompts and the `pancite://methodology` and `pancite://workflows`
+resources.
+
+PanCode's hub still declares this server under its former id, `cite-nexus`. Until it lists this
+plugin as `pancite`, installing both this plugin and the hub's `cite-nexus` plugin starts two
+copies of the server.
 """
 
 
 def outputs() -> dict[str, str]:
     product = json.loads((ROOT / "release/product.json").read_text())
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
-    server = {"command": "pancite", "args": ["--no-env-file"]}
+    server = {
+        "command": "uvx",
+        "args": ["--from", f"pancite=={version}", "pancite", "--no-env-file"],
+    }
     interface = {
         "displayName": product["name"],
         "shortDescription": product["short_description"],
@@ -182,45 +202,32 @@ def outputs() -> dict[str, str]:
                 }
             ],
         },
-        "packaging/pancite/plugin.json": {
-            "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-            **common,
-            "extensions": {"com.openai": {"interface": interface}},
-        },
-        "packaging/pancite/mcp.json": {
-            "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
-            "mcpServers": {"pancite": {"type": "stdio", **server}},
-        },
-        "packaging/pancite/.codex-plugin/plugin.json": {
-            **common,
-            "mcpServers": "./.mcp.json",
-            "interface": interface,
-        },
-        "packaging/pancite/.claude-plugin/plugin.json": common,
-        "packaging/pancite/.mcp.json": {"mcpServers": {"pancite": {"type": "stdio", **server}}},
         "pancode/plugin.json": {
             "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
             **common,
             "extensions": {
+                "com.openai": {"interface": interface},
                 "dev.pancode": {
                     "manifestVersion": 1,
                     "compatibility": {"pancode": ">=0.9.0-0"},
-                }
+                },
             },
         },
+        # Claude Code and Codex read these from the same plugin root.
+        "pancode/.claude-plugin/plugin.json": common,
+        "pancode/.codex-plugin/plugin.json": {
+            **common,
+            "mcpServers": "./.mcp.json",
+            "interface": interface,
+        },
+        "pancode/.mcp.json": {"mcpServers": {"pancite": {"type": "stdio", **server}}},
         # PanCode's plugin fields (timeoutMs, toolActionClasses) are outside the Agent Plugins
         # schema, so this file carries no $schema.
         "pancode/mcp.json": {
             "mcpServers": {
                 "pancite": {
                     "type": "stdio",
-                    "command": "uvx",
-                    "args": [
-                        "--from",
-                        f"pancite=={version}",
-                        "pancite",
-                        "--no-env-file",
-                    ],
+                    **server,
                     "timeoutMs": 120000,
                     "toolActionClasses": {tool: "read" for tool in PANCODE_READ_TOOLS},
                 }
@@ -230,9 +237,7 @@ def outputs() -> dict[str, str]:
     rendered = {
         path: json.dumps(data, indent=2, ensure_ascii=False) + "\n" for path, data in files.items()
     }
-    rendered["packaging/pancite/assets/logo.svg"] = (ROOT / "assets/pancite.svg").read_text()
-    rendered["packaging/pancite/LICENSE"] = (ROOT / "LICENSE").read_text()
-    rendered["packaging/pancite/NOTICE"] = (ROOT / "NOTICE").read_text()
+    rendered["pancode/assets/logo.svg"] = (ROOT / "assets/pancite.svg").read_text()
     rendered["pancode/LICENSE"] = (ROOT / "LICENSE").read_text()
     rendered["pancode/NOTICE"] = (ROOT / "NOTICE").read_text()
     rendered["pancode/README.md"] = PANCODE_README.format(version=version)

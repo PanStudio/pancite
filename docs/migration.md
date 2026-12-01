@@ -47,12 +47,10 @@ Existing `SERP_API_KEY` and `SERPAPI_KEY` variables are aliases for `SERPAPI_API
 has precedence. The existing `.env` file can remain in place. `OPENAI_*` and `LOCAL_AI_*` variables
 are not consulted by the MCP server.
 
-The core no longer installs LiteLLM, the Google Search Results wrapper, or Requests. The old
-standalone `llm_factory` Python API remains available through `uv sync --extra legacy-ai` for
-existing experiments; it is not called by the MCP tools. The deprecated `elicitation` helpers
-preserve queries and format metadata deterministically. `test_safe_providers.py` remains a local
-manual experiment and is outside the automated suite. The old internal `ScholarAPI` class was
-removed; use `ResearchService` or the `SerpAPI` provider adapter for new Python integrations.
+The core no longer installs LiteLLM, the Google Search Results wrapper, or Requests. The 0.1
+Python helpers (`llm_factory`, `elicitation`, `tools` and the `legacy-ai` extra) were removed after
+0.3.0, as was the old internal `ScholarAPI` class; use `ResearchService` or the `SerpAPI` provider
+adapter for Python integrations.
 
 ## MCP protocol revision
 

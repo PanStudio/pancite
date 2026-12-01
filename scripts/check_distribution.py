@@ -21,11 +21,10 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 SMOKE = """
-import asyncio, importlib.util, json, sys
+import asyncio, json, sys
 from mcp import Client, StdioServerParameters
 from pancite import __version__
 assert __version__ == sys.argv[1], __version__
-assert importlib.util.find_spec('litellm') is None
 async def main():
     async with Client(StdioServerParameters(command=sys.executable,
         args=['-m', 'pancite', '--no-env-file']), read_timeout_seconds=10) as client:

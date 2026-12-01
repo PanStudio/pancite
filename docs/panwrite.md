@@ -4,8 +4,8 @@
 The companion links PanWrite's existing citation-search command to PanCite through real MCP
 stdio, preserving provenance and candidate status. PanCite 0.3.0 includes the companion.
 PanCite 0.3.0 speaks `pancite.panwrite/v1` and returns each source record in `pancite`. Use a
-PanWrite release that selects `--backend=pancite` and reads `PANWRITE_PANCITE_COMMAND`; WTF-P
-releases built for `cite-nexus.wtfp/v1` do not work with this release.
+PanWrite release that selects `--backend=pancite` and reads `PANWRITE_PANCITE_COMMAND`; earlier
+releases built for the `cite-nexus.wtfp/v1` protocol do not work with this release.
 
 ## Install the companion
 
@@ -30,14 +30,15 @@ uv run python scripts/check_panwrite.py --panwrite-root ../panwrite
 ```
 
 The first check tests MCP startup and provider configuration without contacting a vendor.
-The second exercises both generated PanWrite execution paths against fixture provider data.
+The second exercises PanWrite's PanCode dispatcher, and its Claude Code dispatcher while
+PanWrite still commits `vendors/`, against fixture provider data.
 It uses no account credentials and changes no user profile.
 
 Set the companion path in the environment launching PanWrite, using your actual checkout path:
 
 ```bash
 export PANWRITE_PANCITE_COMMAND=/absolute/path/to/pancite/.venv/bin/pancite-panwrite
-node ../panwrite/vendors/plugin/tools/wtfp-tool.js citation-search \
+node ../panwrite/pancode/plugin/tools/panwrite-tool.js citation-search \
   --backend=pancite --query="reproducible research" --limit=5 --timeout=30
 ```
 
@@ -57,7 +58,7 @@ support before adopting a reference in the manuscript.
 
 PanWrite owns bibliography files, project state and user approval. PanCite returns records
 without writing to the project. A title search remains a set of candidates, even when a
-provider supplies a DOI. Candidate BibTeX never adds `wtfp_status=official`. Citation counts
+provider supplies a DOI. Candidate BibTeX never adds `panwrite_status=official`. Citation counts
 remain separate observations, and the backend preserves provider order rather than inventing
 an impact or relevance score. Only `--intent=balanced` is supported on this backend.
 
@@ -80,7 +81,7 @@ providers before the displayed `limit` applies:
 
 ## Host support and optional native MCP connection
 
-PanWrite's bounded dispatcher is bound on Clio and Claude Code. Its other five host projections
+PanWrite's bounded dispatcher is bound on PanCode and Claude Code. Its other five host projections
 retain their existing unavailable-action behavior. Shipping the helper in every generated
 envelope does not certify shell execution or native MCP lifecycle on every host. Process and
 integration tests qualify the paired PanWrite workflow on Linux. Installed PanCite wheel and
@@ -88,10 +89,9 @@ companion diagnostics also pass on Windows and macOS; these checks do not qualif
 client installation or the complete PanWrite workflow on those systems.
 
 For all 11 PanCite tools, configure PanCite directly in your MCP client using the README,
-or test the [prepared companion plugin](../packaging/pancite/README.md) in a disposable
-profile. That optional native connection is independent of PanWrite's search backend. It has
-portable Agent Plugins 1.0 and Codex/Claude compatibility metadata, but no public listing,
-hosted endpoint or client lifecycle certification is claimed.
+or install the [PanCite Agent Plugin](../pancode/README.md) in PanCode, Claude Code or Codex.
+That native connection is independent of PanWrite's search backend; no public listing, hosted
+endpoint or client lifecycle certification is claimed.
 
 ## Failure and removal
 

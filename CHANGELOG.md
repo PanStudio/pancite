@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- The 0.1 Python compatibility surface is gone: the `pancite.llm_factory`, `pancite.elicitation`
+  and `pancite.tools` modules and the `legacy-ai` extra. The MCP server never used them. Python
+  callers use `pancite.service.ResearchService`.
+- The per-release notes, publication records, launch kit and 41-channel marketplace tracker
+  (`docs/release/`, `release/marketplace*.json|csv`, `scripts/marketplaces.py`) are removed.
+  This changelog is the release history and `docs/release/README.md` the release checklist.
+- `pancode/` is the one Agent Plugin for PanCode, Claude Code and Codex. The Claude Code and
+  Codex manifests and `.mcp.json` moved there from `packaging/pancite/`, which is removed, and
+  every host now launches the pinned `uvx --from pancite==<version>` command instead of a
+  `pancite` already on `PATH`.
+- `scripts/check_panwrite.py` exercises PanWrite's current dispatchers,
+  `pancode/plugin/tools/panwrite-tool.js` always and `vendors/claude/tools/panwrite-tool.js` when
+  that directory exists, and checks for `panwrite_status`. Docs name PanCode and Claude Code as the hosts with the dispatcher
+  binding and drop the old host and WTF-P names.
 - The CLI no longer reads `./.env` from the directory it is launched in. A `.env` there belongs to
   whatever project the MCP client started in, and could silently supply or override provider
   keys. Name a file with `--env-file PATH`, or pass variables through the client's `env` block.
@@ -20,6 +34,8 @@
   `evidence-policy`, `research-workflows`, `literature-review` and `bibliography-audit`, with
   each `SKILL.md` readable at `skill://pancite/<name>/SKILL.md` and listed with its SHA-256
   digest and byte size. Clients on earlier protocol versions see the files as plain resources.
+- The `evidence-policy` skill and `pancite://methodology` also state source fit, verification
+  statuses, open-access results and task behaviour.
 - Experimental file arguments (`io.modelcontextprotocol/files` draft): `verify-citation` accepts a
   `file` holding one BibTeX entry, RIS record, CSL-JSON item or identifier, and
   `enhance-citation` a BibTeX file, sent inline as base64 up to 100,000 bytes. The server
@@ -56,7 +72,7 @@ adds no aliases for the old names. Tool names, tool behavior and provider IDs ar
 - WTF-P is now PanWrite. The companion module is `pancite.panwrite` and its protocol is
   `pancite.panwrite/v1`; each result carries its source record in `pancite` instead of
   `citeNexus`. PanWrite selects it with `--backend=pancite` and finds it through
-  `PANWRITE_PANCITE_COMMAND`. WTF-P releases that expect `cite-nexus.wtfp/v1` do not work with
+  `PANWRITE_PANCITE_COMMAND`. PanWrite releases that expect `cite-nexus.wtfp/v1` do not work with
   this release. `scripts/check_wtfp.py --wtfp-root` is now `scripts/check_panwrite.py --panwrite-root`.
 - The license changes from MIT to Apache-2.0, with a NOTICE file. Copyright is held by PanStudio.
 
@@ -69,8 +85,8 @@ Adds a PanCode pack. The server is unchanged from 0.2.5.
 
 ## 0.2.5 — 2026-11-15
 
-Tool output, descriptions and search relevance tuned after a live WTF-P and Clio run, where a 27B
-local model spent about 20K tokens on three searches and misread verification results.
+Tool output, descriptions and search relevance tuned after a live PanWrite run in an agent host,
+where a 27B local model spent about 20K tokens on three searches and misread verification results.
 
 - `search-papers` adds `limit_total`, which caps records across providers, and `detail: "minimal"`,
   which returns id, title, year, the first three authors, venue and DOI/arXiv/PMID and omits
@@ -89,8 +105,8 @@ local model spent about 20K tokens on three searches and misread verification re
   field or boolean syntax passes through unchanged.
 - `list-providers` and `search-papers` recommend `arxiv` and `semantic_scholar` for
   computer-science queries and state that ordering interleaves provider ranks.
-- The README documents a Clio `mcp.yaml` declaration and the plugin-scope
-  `clio-coder mcp trust cite-nexus --network` step.
+- The README documents an agent host's `mcp.yaml` declaration and its plugin-scope network
+  trust step.
 
 ## 0.2.4 — 2026-11-10
 
@@ -130,7 +146,7 @@ release after 0.2.0.
 - **Default change:** `search-papers` accepts `detail` (`compact` or `full`, default `compact`).
   Compact records return an empty `field_sources`; `sources` still names each provider. Set
   `detail: "full"` for the 0.2.0 record. A default page for three providers drops from 45.4 KB to
-  36.7 KB of structured content. The WTF-P companion requests `full`.
+  36.7 KB of structured content. The PanWrite companion requests `full`.
 - Send tool results as unindented JSON text. The text block previously repeated structured content
   with two-space indentation, 75.0 KB for the same default page; it is now 36.7 KB.
 
@@ -153,7 +169,7 @@ CiteNexus becomes a provider-independent scholarly metadata service with public 
 - Add offline provider fixtures, protocol integration tests, a separate public-API smoke script,
   Python version CI, build configuration and a non-root stdio container definition.
 - Rewrite product positioning, configuration, migration and source-access documentation.
-- Integrate WTF-P's citation-search workflow through a bounded companion using real MCP stdio;
+- Integrate PanWrite's citation-search workflow through a bounded companion using real MCP stdio;
   preserve candidates and source records, select vendors explicitly, and test timeout cleanup.
 - Add `cite-nexus-wtfp --check` and `--no-env-file` for reproducible client-managed configuration.
 - Prepare versioned registry and portable/Codex/Claude plugin metadata, a 41-channel marketplace

@@ -53,9 +53,16 @@ def main() -> None:
         )
         bridge.chmod(0o700)
         env = {"PATH": os.environ.get("PATH", ""), "PANWRITE_PANCITE_COMMAND": str(bridge)}
-        # Exercise both hosts with an established tool.execute binding.
-        for target in ("plugin", "claude"):
-            dispatcher = args.panwrite_root.resolve() / "vendors" / target / "tools/wtfp-tool.js"
+        # Exercise each host with an established tool.execute binding. PanCode's plugin is always
+        # committed; the Claude Code projection only while PanWrite still commits vendors/.
+        panwrite_root = args.panwrite_root.resolve()
+        targets = ["pancode/plugin"]
+        if (panwrite_root / "vendors/claude").is_dir():
+            targets.append("vendors/claude")
+        else:
+            print("SKIP vendors/claude: this PanWrite checkout commits no vendors/ projections")
+        for target in targets:
+            dispatcher = panwrite_root / target / "tools/panwrite-tool.js"
             command = [
                 node,
                 str(dispatcher),
@@ -79,7 +86,7 @@ def main() -> None:
             paper = data["results"][0]
             assert paper["verification"] == "candidate"
             assert paper["pancite"]["sources"][0]["provider"] == "crossref"
-            assert "citationCount" not in paper and "wtfp_status" not in paper["bibtex"]
+            assert "citationCount" not in paper and "panwrite_status" not in paper["bibtex"]
             assert data["metadata"]["errors"] == []
             offline = subprocess.run(
                 [*command, "--offline"],
