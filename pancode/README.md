@@ -8,7 +8,7 @@ Apache-2.0.
 
 ## Install
 
-From PanHub, once the pack is listed:
+From the hub, once it lists this Agent Plugin:
 
 ```bash
 pancode hub install plugin:pancite
@@ -37,7 +37,7 @@ pancode mcp trust pancite --surface
 exact version pins uv's input, not the bytes PyPI serves for it. The first launch needs PyPI
 to install the package into uv's cache; later launches reuse that cache. `uvx` must be on
 `PATH`. The server reads only its process environment and never a `.env` file in the
-pack directory.
+plugin directory.
 
 ## Action classes
 
@@ -45,12 +45,12 @@ Every tool is declared `read`, so lookups run without asking. No tool writes a f
 file path or changes state outside the server's process: the server queries fixed scholarly
 API hosts, formats BibTeX the caller supplies, reports its own provider configuration, and
 caches metadata in process only. A tool a later PanCite release adds stays `unknown`, which
-asks, until this pack lists it.
+asks, until this plugin lists it.
 
 ## Keys and provider terms
 
 PanCode passes an MCP server only a safe allowlist of environment variables, so no credential
-in your shell reaches this server, and the pack sets none. The free providers need no key. To
+in your shell reaches this server, and the plugin sets none. The free providers need no key. To
 use a keyed or metered provider, write your own user-scope server declaration with the keys in
 its `env`. Choosing such a provider accepts that provider's terms; see
 [providers](https://github.com/PanStudio/pancite/blob/v0.3.0/docs/providers.md).
@@ -66,9 +66,13 @@ host's own environment or secret settings; none are bundled here.
 Every lookup needs network. Inside a PanCode fleet worker the server reaches the network only
 after `pancode mcp trust pancite --network`.
 
-## The literature Agent Plugin
+## Skills
 
-This plugin carries the server and the `evidence-policy` Agent Skill the server serves. The
-workflow skills that use it, such as `citation-check` and `arxiv-literature`, live in PanCode's
-hub `literature` Agent Plugin. While the hub still lists this server under its former id,
-`cite-nexus`, installing both starts two copies of the server.
+This plugin bundles no `SKILL.md`. It configures the MCP server, and the server serves the
+`evidence-policy` Agent Skill over `skills/list` to clients that support MCP skills.
+
+Once PanCode's hub lists this plugin as `pancite`, two hub packages use its tools: the
+`citation-check` Agent Skill in the hub `literature` Agent Plugin, and the standalone
+`arxiv-literature` Agent Skill. Until then the hub declares this server under its former id,
+`cite-nexus`, and installing both this plugin and the hub's `cite-nexus` plugin starts two
+copies of the server.

@@ -13,8 +13,8 @@
   every host now launches the pinned `uvx --from pancite==<version>` command instead of a
   `pancite` already on `PATH`.
 - `scripts/check_panwrite.py` exercises PanWrite's current dispatchers,
-  `pancode/plugin/tools/panwrite-tool.js` and `vendors/claude/tools/panwrite-tool.js`, and checks
-  for `panwrite_status`. Docs name PanCode and Claude Code as the hosts with the dispatcher
+  `pancode/plugin/tools/panwrite-tool.js` always and `vendors/claude/tools/panwrite-tool.js` when
+  that directory exists, and checks for `panwrite_status`. Docs name PanCode and Claude Code as the hosts with the dispatcher
   binding and drop the old host and WTF-P names.
 - The CLI no longer reads `./.env` from the directory it is launched in. A `.env` there belongs to
   whatever project the MCP client started in, and could silently supply or override provider

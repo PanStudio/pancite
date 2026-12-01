@@ -53,9 +53,16 @@ def main() -> None:
         )
         bridge.chmod(0o700)
         env = {"PATH": os.environ.get("PATH", ""), "PANWRITE_PANCITE_COMMAND": str(bridge)}
-        # Exercise both hosts with an established tool.execute binding: PanCode and Claude Code.
-        for target in ("pancode/plugin", "vendors/claude"):
-            dispatcher = args.panwrite_root.resolve() / target / "tools/panwrite-tool.js"
+        # Exercise each host with an established tool.execute binding. PanCode's plugin is always
+        # committed; the Claude Code projection only while PanWrite still commits vendors/.
+        panwrite_root = args.panwrite_root.resolve()
+        targets = ["pancode/plugin"]
+        if (panwrite_root / "vendors/claude").is_dir():
+            targets.append("vendors/claude")
+        else:
+            print("SKIP vendors/claude: this PanWrite checkout commits no vendors/ projections")
+        for target in targets:
+            dispatcher = panwrite_root / target / "tools/panwrite-tool.js"
             command = [
                 node,
                 str(dispatcher),

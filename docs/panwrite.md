@@ -30,7 +30,8 @@ uv run python scripts/check_panwrite.py --panwrite-root ../panwrite
 ```
 
 The first check tests MCP startup and provider configuration without contacting a vendor.
-The second exercises both generated PanWrite execution paths against fixture provider data.
+The second exercises PanWrite's PanCode dispatcher, and its Claude Code dispatcher while
+PanWrite still commits `vendors/`, against fixture provider data.
 It uses no account credentials and changes no user profile.
 
 Set the companion path in the environment launching PanWrite, using your actual checkout path:
