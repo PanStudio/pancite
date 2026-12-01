@@ -29,10 +29,10 @@ async def main():
     async with Client(StdioServerParameters(command=sys.executable,
         args=['-m', 'pancite', '--no-env-file']), read_timeout_seconds=10) as client:
         result = await client.list_tools()
-        assert len(result.tools) == 11
+        assert len(result.tools) == 12
         result = await client.call_tool('enhance-citation', {'bibtex':'@misc{test, title={Observed title}}'})
         assert not result.is_error
-        print(json.dumps({'version': __version__, 'tools': 11, 'local_citation_check': 'passed'}))
+        print(json.dumps({'version': __version__, 'tools': 12, 'local_citation_check': 'passed'}))
 asyncio.run(main())
 """
 

@@ -1,6 +1,6 @@
 """Scholarly graph APIs with explicit coverage and access requirements."""
 
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 from ..config import secret
@@ -94,6 +94,33 @@ class SemanticScholar(Provider):
             interval=1,
         )
         return self.parse(data)
+
+    async def impact(
+        self, identifier: Identifier | None, title: str | None
+    ) -> tuple[Paper, int | None]:
+        """One work's record with its influential-citation count, by identifier or title match."""
+        fields = self.fields + ",influentialCitationCount"
+        if identifier is not None:
+            data = await self.http.json(
+                self.id,
+                f"{self.root}/{quote(self.lookup(identifier), safe='')}",
+                params={"fields": fields},
+                headers=self.headers(),
+                interval=1,
+            )
+        else:
+            found = await self.http.json(
+                self.id,
+                f"{self.root}/search/match",
+                params={"query": title, "fields": fields},
+                headers=self.headers(),
+                interval=1,
+            )
+            matches = found.get("data") or []
+            if not matches:
+                raise ProviderError(self.id, "not_found", "No record matches the title.")
+            data = matches[0]
+        return self.parse(data), integer(data.get("influentialCitationCount"))
 
     async def graph(self, identifier: Identifier, direction: str, limit: int, offset: int) -> Page:
         data = await self.http.json(
@@ -208,6 +235,15 @@ class OpenAlex(Provider):
             self.id, f"{self.root}/{quote(key, safe='')}", params=self.params()
         )
         return self.parse(data)
+
+    async def impact(self, identifier: Identifier | None, title: str | None) -> tuple[Paper, None]:
+        """One work's record with cited_by_count; OpenAlex reports no influential citations."""
+        if identifier is not None:
+            return await self.resolve(identifier), None
+        page = await self.search(cast(str, title), 1, 0)
+        if not page.papers:
+            raise ProviderError(self.id, "not_found", "No record matches the title.")
+        return page.papers[0], None
 
     async def graph(self, identifier: Identifier, direction: str, limit: int, offset: int) -> Page:
         paper = await self.resolve(identifier)

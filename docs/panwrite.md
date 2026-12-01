@@ -79,6 +79,27 @@ providers before the displayed `limit` applies:
  "providers": ["arxiv", "semantic_scholar"], "limit": 10, "limit_total": 10, "detail": "minimal"}
 ```
 
+## Citation impact
+
+`operation: "impact"` sends 1–25 bibliography `entries`, each `{key, title, doi?, year?}`, to
+the `citation-impact` tool. `providers` may name `semantic_scholar` and `openalex` in fallback
+order and defaults to both; OpenAlex answers only when `OPENALEX_API_KEY` is set. Semantic
+Scholar calls are paced one per second, so `timeout_seconds` defaults to 90 for this operation.
+
+```json
+{"schema_version": "pancite.panwrite/v1", "operation": "impact",
+ "entries": [{"key": "lecun2015", "title": "Deep learning", "doi": "10.1038/nature14539", "year": 2015}]}
+```
+
+Each result keeps the entry's `key` and has a `status`: `matched`; `ambiguous`, whose title
+match disagrees with the entry's title or with its year by more than one, so its counts belong to
+a candidate rather than the cited work; `not_found`; or `unavailable`, a provider failure. A
+result also carries `title`, `year`, `citation_count`, `influential_citation_count` (Semantic
+Scholar only, otherwise null), `provider`, `identifier`, `observed_at`, `warnings` and the source
+record without its abstract in `pancite`. `metadata` reports the status counts and lists every
+provider issue under `errors` with its entry `key`. PanCite ranks nothing; velocity and buckets
+belong to the caller, and counts from different providers are never comparable.
+
 ## Host support and optional native MCP connection
 
 PanWrite's bounded dispatcher is bound on PanCode and Claude Code. Its other five host projections
@@ -88,8 +109,9 @@ integration tests qualify the paired PanWrite workflow on Linux. Installed PanCi
 companion diagnostics also pass on Windows and macOS; these checks do not qualify a native
 client installation or the complete PanWrite workflow on those systems.
 
-For all 11 PanCite tools, configure PanCite directly in your MCP client using the README,
-or install the [PanCite Agent Plugin](../pancode/README.md) in PanCode, Claude Code or Codex.
+For all 12 PanCite tools, configure PanCite directly in your MCP client using the README,
+or install the [PanCite Agent Plugin](../pancode/README.md) in PanCode, or the repository root
+as a Claude Code or Codex plugin.
 That native connection is independent of PanWrite's search backend; no public listing, hosted
 endpoint or client lifecycle certification is claimed.
 

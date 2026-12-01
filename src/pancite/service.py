@@ -21,6 +21,9 @@ from .models import (
     BatchResult,
     CitationResult,
     GraphResult,
+    ImpactEntry,
+    ImpactItem,
+    ImpactResult,
     MetricsResult,
     Paper,
     ProviderIssue,
@@ -35,6 +38,22 @@ from .providers.base import Page, Provider
 
 logger = logging.getLogger(__name__)
 Progress = Callable[[int, int], Awaitable[None]]
+
+
+# Sources with citation-impact lookups, in fallback order.
+IMPACT_PROVIDERS = ("semantic_scholar", "openalex")
+
+
+def impact_differences(entry: ImpactEntry, paper: Paper) -> list[str]:
+    """Where a record disagrees with the supplied title or year (one year of slack for preprints)."""
+    differences = []
+    if entry.title and (
+        SequenceMatcher(None, title_key(entry.title), title_key(paper.title)).ratio() < 0.9
+    ):
+        differences.append(f"Title differs: supplied {entry.title!r}; source {paper.title!r}.")
+    if entry.year is not None and paper.year is not None and abs(entry.year - paper.year) > 1:
+        differences.append(f"Year differs: supplied {entry.year}; source {paper.year}.")
+    return differences
 
 
 def same_work(left: Paper, right: Paper) -> bool:
@@ -688,3 +707,106 @@ class ResearchService:
         items = await asyncio.gather(*(item(identifier) for identifier in identifiers))
         completed = sum(i.citation is not None for i in items)
         return BatchResult(items=items, completed=completed, failed=len(items) - completed)
+
+    async def impact(
+        self,
+        entries: list[ImpactEntry],
+        providers: list[str] | None = None,
+        progress: Progress | None = None,
+    ) -> ImpactResult:
+        if not 1 <= len(entries) <= 25:
+            raise ValueError("Provide 1–25 papers per call.")
+        names = list(dict.fromkeys(providers or IMPACT_PROVIDERS))
+        if unsupported := [name for name in names if name not in IMPACT_PROVIDERS]:
+            raise ValueError(
+                "Citation impact supports semantic_scholar and openalex, not "
+                + ", ".join(unsupported)
+                + "."
+            )
+        selected = self.select(names)
+        gate = asyncio.Semaphore(3)
+        finished = 0
+
+        async def item(entry: ImpactEntry) -> ImpactItem:
+            nonlocal finished
+            async with gate:
+                result = await self._impact(entry, selected)
+                finished += 1
+                if progress:
+                    await progress(finished, len(entries))
+                return result
+
+        items = await asyncio.gather(*(item(entry) for entry in entries))
+        statuses = [i.status for i in items]
+        return ImpactResult(
+            items=items,
+            matched=statuses.count("matched"),
+            ambiguous=statuses.count("ambiguous"),
+            not_found=statuses.count("not_found"),
+            unavailable=statuses.count("unavailable"),
+        )
+
+    async def _impact(self, entry: ImpactEntry, selected: list[Provider]) -> ImpactItem:
+        warnings: list[str] = []
+        identifier = parse_identifier(entry.identifier) if entry.identifier else None
+        if entry.identifier and identifier is None:
+            if not entry.title:
+                return ImpactItem(
+                    key=entry.key, status="not_found", warnings=["Unrecognized identifier."]
+                )
+            warnings.append("Unrecognized identifier; matched by title instead.")
+        issues: list[ProviderIssue] = []
+        candidate: ImpactItem | None = None
+        answered = False
+        for provider in selected:
+            lookup = identifier if identifier and identifier.kind in provider.kinds else None
+            if identifier and lookup is None and not entry.title:
+                issues.append(
+                    ProviderIssue(
+                        provider=provider.id,
+                        code="unsupported_identifier",
+                        message=f"Cannot look up {identifier.kind} identifiers.",
+                    )
+                )
+                continue
+            outcome = await self.attempt(
+                provider, partial(provider.impact, lookup, None if lookup else entry.title)
+            )
+            if isinstance(outcome, ProviderIssue):
+                issues.append(outcome)
+                answered = answered or outcome.code == "not_found"
+                continue
+            paper, influential = outcome
+            differences = impact_differences(entry, paper)
+            metric = next((m for m in paper.metrics if m.provider == provider.id), None)
+            found = ImpactItem(
+                key=entry.key,
+                status="ambiguous" if differences and lookup is None else "matched",
+                provider=provider.id,
+                identifier=paper.id,
+                title=paper.title,
+                year=paper.year,
+                citation_count=metric.count if metric else None,
+                influential_citation_count=influential,
+                observed_at=metric.observed_at if metric else None,
+                paper=paper.model_copy(
+                    update={
+                        "abstract": None,
+                        "abstract_missing_reason": "Abstract omitted from impact results; "
+                        "resolve-paper returns it.",
+                    }
+                ),
+                issues=issues,
+                warnings=warnings + differences + paper.warnings,
+            )
+            if found.status == "matched":
+                return found
+            candidate = candidate or found
+        if candidate:
+            return candidate.model_copy(update={"issues": issues})
+        return ImpactItem(
+            key=entry.key,
+            status="not_found" if answered else "unavailable",
+            issues=issues,
+            warnings=warnings,
+        )

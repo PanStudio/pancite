@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # which asks before each call, until it is listed here.
 PANCODE_READ_TOOLS = (
     "batch-citations",
+    "citation-impact",
     "enhance-citation",
     "find-open-access",
     "find-scholar-id",
@@ -26,10 +27,9 @@ PANCODE_READ_TOOLS = (
 PANCODE_README = """\
 # PanCite Agent Plugin
 
-This Agent Plugin runs the PanCite MCP server. One directory serves PanCode, Claude Code and
-Codex: `plugin.json` and `mcp.json` are the Agent Plugins 1.0.0 manifests PanCode reads, and
-`.claude-plugin/`, `.codex-plugin/` and `.mcp.json` are the manifests those hosts read. The
-plugin carries content only and runs no code inside its host. PanCite is licensed under
+This Agent Plugin runs the PanCite MCP server. It holds only the Agent Plugins 1.0.0 manifests,
+`plugin.json` and `mcp.json`, which PanCode reads. The plugin carries content only and runs no
+code inside its host. PanCite is licensed under
 Apache-2.0.
 
 ## Install
@@ -83,8 +83,9 @@ its `env`. Choosing such a provider accepts that provider's terms; see
 
 ## Claude Code and Codex
 
-Both hosts load this directory unchanged and start the server from `.mcp.json` with the same
-pinned `uvx` launch, without PanCode's action classes. Pass optional provider keys through the
+Both hosts install the repository root as their plugin, from `.claude-plugin/`, `.codex-plugin/`
+and `.mcp.json` there, and start the server with the same pinned `uvx` launch, without PanCode's
+action classes. Pass optional provider keys through the
 host's own environment or secret settings; none are bundled here.
 
 ## Network
@@ -122,7 +123,7 @@ def outputs() -> dict[str, str]:
         "capabilities": ["Read"],
         "websiteURL": product["repository"],
         "brandColor": "#145C53",
-        "logo": "./assets/logo.svg",
+        "logo": "./assets/pancite.svg",
         "defaultPrompt": "Search free scholarly sources for my topic, retain source evidence, and verify identifiers before exporting citations.",
     }
     common = {
@@ -206,21 +207,21 @@ def outputs() -> dict[str, str]:
             "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
             **common,
             "extensions": {
-                "com.openai": {"interface": interface},
                 "dev.pancode": {
                     "manifestVersion": 1,
                     "compatibility": {"pancode": ">=0.9.0-0"},
                 },
             },
         },
-        # Claude Code and Codex read these from the same plugin root.
-        "pancode/.claude-plugin/plugin.json": common,
-        "pancode/.codex-plugin/plugin.json": {
+        # Claude Code and Codex install the repository root as their plugin; pancode/ holds only
+        # the Agent Plugin.
+        ".claude-plugin/plugin.json": common,
+        ".codex-plugin/plugin.json": {
             **common,
             "mcpServers": "./.mcp.json",
             "interface": interface,
         },
-        "pancode/.mcp.json": {"mcpServers": {"pancite": {"type": "stdio", **server}}},
+        ".mcp.json": {"mcpServers": {"pancite": {"type": "stdio", **server}}},
         # PanCode's plugin fields (timeoutMs, toolActionClasses) are outside the Agent Plugins
         # schema, so this file carries no $schema.
         "pancode/mcp.json": {
@@ -237,7 +238,6 @@ def outputs() -> dict[str, str]:
     rendered = {
         path: json.dumps(data, indent=2, ensure_ascii=False) + "\n" for path, data in files.items()
     }
-    rendered["pancode/assets/logo.svg"] = (ROOT / "assets/pancite.svg").read_text()
     rendered["pancode/LICENSE"] = (ROOT / "LICENSE").read_text()
     rendered["pancode/NOTICE"] = (ROOT / "NOTICE").read_text()
     rendered["pancode/README.md"] = PANCODE_README.format(version=version)
@@ -248,8 +248,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Report drift without writing files")
     args = parser.parse_args()
+    rendered = outputs()
     drift = []
-    for relative, content in outputs().items():
+    # The Agent Plugin directory holds generated files only.
+    for path in sorted((ROOT / "pancode").rglob("*")):
+        relative = path.relative_to(ROOT).as_posix()
+        if path.is_file() and relative not in rendered:
+            drift.append(relative)
+            if not args.check:
+                path.unlink()
+    for relative, content in rendered.items():
         path = ROOT / relative
         if path.exists() and path.read_text() == content:
             continue

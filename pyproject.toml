@@ -68,4 +68,4 @@ ignore_missing_imports = true
 packages = ["src/pancite"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "scripts", "docs", "assets", "release", "pancode", "server.json", "llms-install.md", "README.md", "LICENSE", "NOTICE", "pyproject.toml", "uv.lock", ".env.example", "CHANGELOG.md", "CONTRIBUTING.md"]
+include = ["src", "tests", "scripts", "docs", "assets", "release", "pancode", ".claude-plugin", ".codex-plugin", ".mcp.json", "server.json", "llms-install.md", "README.md", "LICENSE", "NOTICE", "pyproject.toml", "uv.lock", ".env.example", "CHANGELOG.md", "CONTRIBUTING.md"]

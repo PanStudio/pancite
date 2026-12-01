@@ -206,3 +206,62 @@ def test_bridge_closes_hung_stdio_server(tmp_path, cancel):
                     os.kill(pid, 9)
                 except ProcessLookupError:
                     pass
+
+
+async def test_bridge_impact_returns_counts_per_key_with_provenance(records):
+    def handler(request):
+        if request.url.path.endswith("/search/match"):
+            return httpx.Response(404)
+        return httpx.Response(
+            200, json={**records["semantic_scholar"], "influentialCitationCount": 3}
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        settings = Settings(retries=0)
+        server = create_server(service=ResearchService(settings, HTTP(settings, client)))
+        data = await execute(
+            Request(
+                operation="impact",
+                entries=[
+                    {
+                        "key": "lovelace2024",
+                        "title": "Reliable Research & Data",
+                        "doi": "10.1234/example",
+                    },
+                    {"key": "ghost", "title": "A work nobody wrote"},
+                ],
+            ),
+            server,
+        )
+    found, missing = data["results"]
+    assert data["schema_version"] == "pancite.panwrite/v1"
+    assert (found["key"], found["status"], found["citation_count"]) == (
+        "lovelace2024",
+        "matched",
+        910,
+    )
+    assert found["influential_citation_count"] == 3 and found["provider"] == "semantic_scholar"
+    assert found["identifier"] == "doi:10.1234/example"
+    assert found["pancite"]["sources"][0]["provider"] == "semantic_scholar"
+    assert "abstract" not in found["pancite"]
+    assert (missing["status"], missing["pancite"]) == ("not_found", None)
+    assert data["metadata"]["operation"] == "impact"
+    assert data["metadata"]["providers"] == ["semantic_scholar", "openalex"]
+    assert {(e["key"], e["code"]) for e in data["metadata"]["errors"]} == {
+        ("ghost", "not_found"),
+        ("ghost", "not_configured"),
+    }
+
+
+def test_bridge_impact_bounds_entries_and_providers():
+    entry = {"key": "k", "title": "t"}
+    assert Request(operation="impact", entries=[entry]).timeout == 90
+    for invalid in (
+        {"operation": "impact"},
+        {"operation": "impact", "entries": [entry] * 26},
+        {"operation": "impact", "entries": [{"key": "k"}]},
+        {"operation": "impact", "entries": [entry], "providers": ["crossref"]},
+        {"query": "q", "entries": [entry]},
+    ):
+        with pytest.raises(ValidationError):
+            Request.model_validate(invalid)

@@ -80,8 +80,9 @@ own deployment integration; the CLI does not supply those features.
 
 ### Agent Plugin
 
-The `pancode/` directory is PanCite's Agent Plugin. It launches this release with `uvx` in
-PanCode, Claude Code and Codex. In PanCode:
+The `pancode/` directory is PanCite's Agent Plugin; it launches this release with `uvx`. Claude
+Code and Codex install the repository root instead, from `.claude-plugin/`, `.codex-plugin/` and
+`.mcp.json`, with the same launch. In PanCode:
 
 ```bash
 pancode hub install <checkout>/pancode --user
@@ -162,6 +163,7 @@ Ask your assistant to use the tools directly, or start with the `literature-revi
 | `batch-citations` | Resolve and export 1–20 identifiers with ordered results, partial failures and progress |
 | `related-papers` | Page through a source's citations or references |
 | `paper-metrics` | Return observed citation counts, separated by provider and index |
+| `citation-impact` | Citation and influential-citation counts for 1–25 works by identifier or checked title match; Semantic Scholar first, OpenAlex as fallback |
 | `find-open-access` | Find source-reported OA locations, with optional Unpaywall enrichment |
 | `enhance-citation` | Normalize BibTeX formatting while preserving supplied bibliographic facts |
 | `find-scholar-id` | Legacy Scholar discovery through SerpAPI or SearchApi; returns candidates for review |

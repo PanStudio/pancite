@@ -5,7 +5,7 @@ import pytest
 
 from pancite.config import Settings
 from pancite.http import HTTP, ProviderError
-from pancite.models import Author, Paper, ProviderIssue
+from pancite.models import Author, ImpactEntry, Paper, ProviderIssue
 from pancite.service import ResearchService, deduplicate, merge, same_work
 
 
@@ -408,3 +408,71 @@ async def test_compact_search_omits_field_sources_and_full_keeps_them(records):
     assert compact.papers[0].field_sources == {}
     assert compact.papers[0].sources[0].provider == "crossref"
     assert full.papers[0].field_sources["title"] == ["crossref"]
+
+
+async def test_citation_impact_reads_semantic_scholar_by_identifier_and_checked_title(records):
+    record = {**records["semantic_scholar"], "influentialCitationCount": 42}
+    seen = []
+
+    def handler(request):
+        seen.append(request.url)
+        assert "influentialCitationCount" in request.url.params["fields"]
+        if request.url.path.endswith("/search/match"):
+            return httpx.Response(200, json={"data": [record]})
+        return httpx.Response(200, json=record)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        service = ResearchService(Settings(), HTTP(Settings(), client))
+        result = await service.impact(
+            [
+                ImpactEntry(key="a", identifier="10.1234/example"),
+                ImpactEntry(key="b", title="Reliable research and data", year=2023),
+                ImpactEntry(key="c", title="Reliable Research & Data", year=2019),
+            ]
+        )
+    by_doi, by_title, wrong_year = result.items
+    assert [i.key for i in result.items] == ["a", "b", "c"]
+    assert by_doi.status == by_title.status == "matched"
+    assert (by_doi.citation_count, by_doi.influential_citation_count) == (910, 42)
+    assert by_doi.provider == "semantic_scholar"
+    assert by_doi.identifier == "doi:10.1234/example"
+    assert by_doi.paper.sources[0].provider == "semantic_scholar"
+    assert by_doi.paper.abstract is None
+    assert seen[0].path.endswith("/paper/DOI:10.1234/example")
+    # A title match a year off is a preprint/publication gap; five years off is not the work.
+    assert wrong_year.status == "ambiguous" and "Year differs" in wrong_year.warnings[0]
+    assert (result.matched, result.ambiguous) == (2, 1)
+
+
+async def test_citation_impact_falls_back_to_openalex_and_reports_why(records):
+    def handler(request):
+        if request.url.host == "api.semanticscholar.org":
+            return httpx.Response(429)
+        return httpx.Response(200, json=records["openalex"])
+
+    settings = Settings(retries=0, openalex_api_key="key")
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        service = ResearchService(settings, HTTP(settings, client))
+        result = await service.impact([ImpactEntry(identifier="10.1234/example")])
+    (item,) = result.items
+    assert (item.status, item.provider, item.citation_count) == ("matched", "openalex", 1020)
+    assert item.influential_citation_count is None
+    assert [(i.provider, i.code) for i in item.issues] == [("semantic_scholar", "rate_limited")]
+
+
+async def test_citation_impact_separates_not_found_from_unavailable():
+    def handler(request):
+        return httpx.Response(404 if request.url.path.endswith("/search/match") else 503)
+
+    settings = Settings(retries=0)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        service = ResearchService(settings, HTTP(settings, client))
+        result = await service.impact(
+            [ImpactEntry(title="No such work"), ImpactEntry(identifier="10.1234/example")]
+        )
+        with pytest.raises(ValueError, match="semantic_scholar and openalex"):
+            await service.impact([ImpactEntry(title="x")], ["crossref"])
+    missing, down = result.items
+    assert missing.status == "not_found"
+    assert {i.code for i in missing.issues} == {"not_found", "not_configured"}
+    assert down.status == "unavailable" and down.citation_count is None

@@ -38,7 +38,7 @@ async def test_protocol_schemas_resources_prompts_and_errors(mode, records):
             result = await client.list_tools()
             names = [tool.name for tool in result.tools]
             assert names == sorted(names)
-            assert len(names) == 11
+            assert len(names) == 12
             for tool in result.tools:
                 assert tool.annotations.read_only_hint
                 assert tool.output_schema
@@ -91,9 +91,14 @@ async def test_tools_resources_and_prompts_describe_themselves(mode):
             for name, schema in properties.items():
                 assert schema.get("description"), f"{tool.name}.{name}"
             if "providers" in properties:
+                expected = (
+                    ["semantic_scholar", "openalex"]
+                    if tool.name == "citation-impact"
+                    else provider_ids
+                )
                 array = properties["providers"]["anyOf"][0]
-                assert array["items"]["enum"] == provider_ids
-                assert (array["minItems"], array["maxItems"]) == (1, len(provider_ids))
+                assert array["items"]["enum"] == expected
+                assert (array["minItems"], array["maxItems"]) == (1, len(expected))
             for one, other in [("identifier", "scholar_id"), ("citation", "identifier")]:
                 if one in properties and other in properties:
                     for name in (one, other):
@@ -689,3 +694,28 @@ async def test_verify_accepts_identifier_alias_and_reports_match_kind(records):
     assert paper["abstract"] is None
     assert "Do not infer findings" in paper["abstract_missing_reason"]
     jsonschema.validate(alias.structured_content, tools["verify-citation"].output_schema)
+
+
+async def test_citation_impact_tool_returns_its_schema_and_refuses_empty_entries(records):
+    def handler(_):
+        return httpx.Response(
+            200, json={**records["semantic_scholar"], "influentialCitationCount": 7}
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http_client:
+        service = ResearchService(Settings(), HTTP(Settings(), http_client))
+        async with Client(create_server(service=service), read_timeout_seconds=5) as client:
+            tool = next(t for t in (await client.list_tools()).tools if t.name == "citation-impact")
+            result = await client.call_tool(
+                "citation-impact", {"papers": [{"key": "k", "identifier": "10.1234/example"}]}
+            )
+            refused = await client.call_tool("citation-impact", {"papers": [{"key": "k"}]})
+    assert not result.is_error
+    jsonschema.validate(result.structured_content, tool.output_schema)
+    item = result.structured_content["items"][0]
+    assert (item["key"], item["citation_count"], item["influential_citation_count"]) == (
+        "k",
+        910,
+        7,
+    )
+    assert refused.is_error

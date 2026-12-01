@@ -32,16 +32,25 @@ def test_registry_identity_schema_and_pypi_ownership_marker():
 
 async def test_portable_plugin_schema_and_actual_connection():
     plugin = read("pancode/plugin.json")
-    portable = read("pancode/.mcp.json")
+    portable = read(".mcp.json")
     jsonschema.validate(plugin, read("release/schemas/plugin-1.0.0.json"))
     # .mcp.json is the Claude Code and Codex file, which carries no $schema; its server shape is
     # the Agent Plugins one.
     mcp_schema = read("release/schemas/mcp-1.0.0.json")
     jsonschema.validate({"$schema": mcp_schema["$id"], **portable}, mcp_schema)
-    codex = read("pancode/.codex-plugin/plugin.json")
-    claude = read("pancode/.claude-plugin/plugin.json")
+    codex = read(".codex-plugin/plugin.json")
+    claude = read(".claude-plugin/plugin.json")
     assert plugin["version"] == codex["version"] == claude["version"] == __version__
     assert codex["mcpServers"] == "./.mcp.json"
+    assert (ROOT / codex["interface"]["logo"]).is_file()
+    # pancode/ holds only the Agent Plugin: no host manifests beside it.
+    assert sorted(p.name for p in (ROOT / "pancode").iterdir()) == [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "mcp.json",
+        "plugin.json",
+    ]
     server = portable["mcpServers"]["pancite"]
     pancode = read("pancode/mcp.json")["mcpServers"]["pancite"]
     assert server == {key: pancode[key] for key in ("type", "command", "args")}
@@ -53,7 +62,7 @@ async def test_portable_plugin_schema_and_actual_connection():
         read_timeout_seconds=5,
     ) as client:
         listing = await client.list_tools()
-        assert len(listing.tools) == 11
+        assert len(listing.tools) == 12
         result = await client.call_tool("list-providers", {})
         assert not result.is_error
         assert len(result.structured_content["providers"]) == 10

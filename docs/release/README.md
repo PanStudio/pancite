@@ -12,7 +12,8 @@ manifests from it.
 | `release/product.json` | Canonical product metadata and release authorization |
 | `server.json` | Official MCP Registry metadata for the PyPI artifact |
 | README `mcp-name` marker | PyPI package ownership evidence for `io.github.PanStudio/pancite` |
-| `pancode/` | The Agent Plugin: Agent Plugins 1.0.0 manifests for PanCode plus Claude Code and Codex manifests |
+| `pancode/` | The Agent Plugin: Agent Plugins 1.0.0 `plugin.json` and `mcp.json` only |
+| `.claude-plugin/`, `.codex-plugin/`, `.mcp.json` | Claude Code and Codex plugin manifests for the repository root |
 | `assets/` | Icons and the social card |
 | `llms-install.md` | Pinned installation steps for agents |
 | `release/schemas/` | Pinned upstream schemas for offline validation, with attribution |
