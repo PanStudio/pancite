@@ -32,8 +32,8 @@ version-aware deduplication; deterministic exports; reference verification; boun
 source-specific metrics; citation/reference paging; current MCP support with backward compatibility;
 a credential-free default; documented provider boundaries; and an offline regression suite.
 The PanWrite companion adds a tested MCP process boundary to its existing citation-search
-command. The release kit includes registry/plugin metadata, a researched distribution queue,
-installation guidance and launch assets; it does not publish or register anything.
+command. The release kit includes registry and Agent Plugin metadata, installation guidance
+and listing assets; it does not publish or register anything.
 
 The live public-API smoke check demonstrated Crossref, DataCite, Europe PMC and arXiv search.
 Anonymous Semantic Scholar returned a rate limit. Licensed adapters were checked against documented
@@ -49,7 +49,8 @@ use reported coverage gaps and unresolved references to choose the next investme
 
 Keep native desktop/plugin packaging and a future hosted institutional service as separate
 deliverables. Each has different lifecycle, authentication and support requirements. The
-[release checklist](release/README.md) records those gates and the deferred marketplace routes.
+[release checklist](release/README.md) records the release gates; distribution goes through
+PyPI, the MCP Registry and the PanCode hub.
 
 ## Next release priorities and acceptance criteria
 
