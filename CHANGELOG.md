@@ -8,8 +8,9 @@
 - The per-release notes, publication records, launch kit and 41-channel marketplace tracker
   (`docs/release/`, `release/marketplace*.json|csv`, `scripts/marketplaces.py`) are removed.
   This changelog is the release history and `docs/release/README.md` the release checklist.
-- `pancode/` is the one Agent Plugin for PanCode, Claude Code and Codex. The Claude Code and
-  Codex manifests and `.mcp.json` moved there from `packaging/pancite/`, which is removed, and
+- `pancode/` is the Agent Plugin and holds only `plugin.json`, `mcp.json`, the README and the
+  licence files. The Claude Code and Codex manifests and `.mcp.json` moved from
+  `packaging/pancite/`, which is removed, to the repository root, and
   every host now launches the pinned `uvx --from pancite==<version>` command instead of a
   `pancite` already on `PATH`.
 - `scripts/check_panwrite.py` exercises PanWrite's current dispatchers,

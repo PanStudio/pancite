@@ -1,9 +1,8 @@
 # PanCite Agent Plugin
 
-This Agent Plugin runs the PanCite MCP server. One directory serves PanCode, Claude Code and
-Codex: `plugin.json` and `mcp.json` are the Agent Plugins 1.0.0 manifests PanCode reads, and
-`.claude-plugin/`, `.codex-plugin/` and `.mcp.json` are the manifests those hosts read. The
-plugin carries content only and runs no code inside its host. PanCite is licensed under
+This Agent Plugin runs the PanCite MCP server. It holds only the Agent Plugins 1.0.0 manifests,
+`plugin.json` and `mcp.json`, which PanCode reads. The plugin carries content only and runs no
+code inside its host. PanCite is licensed under
 Apache-2.0.
 
 ## Install
@@ -57,8 +56,9 @@ its `env`. Choosing such a provider accepts that provider's terms; see
 
 ## Claude Code and Codex
 
-Both hosts load this directory unchanged and start the server from `.mcp.json` with the same
-pinned `uvx` launch, without PanCode's action classes. Pass optional provider keys through the
+Both hosts install the repository root as their plugin, from `.claude-plugin/`, `.codex-plugin/`
+and `.mcp.json` there, and start the server with the same pinned `uvx` launch, without PanCode's
+action classes. Pass optional provider keys through the
 host's own environment or secret settings; none are bundled here.
 
 ## Network

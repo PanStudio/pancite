@@ -89,7 +89,8 @@ companion diagnostics also pass on Windows and macOS; these checks do not qualif
 client installation or the complete PanWrite workflow on those systems.
 
 For all 11 PanCite tools, configure PanCite directly in your MCP client using the README,
-or install the [PanCite Agent Plugin](../pancode/README.md) in PanCode, Claude Code or Codex.
+or install the [PanCite Agent Plugin](../pancode/README.md) in PanCode, or the repository root
+as a Claude Code or Codex plugin.
 That native connection is independent of PanWrite's search backend; no public listing, hosted
 endpoint or client lifecycle certification is claimed.
 
