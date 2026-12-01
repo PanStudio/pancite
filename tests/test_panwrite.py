@@ -260,6 +260,9 @@ def test_bridge_impact_bounds_entries_and_providers():
         {"operation": "impact"},
         {"operation": "impact", "entries": [entry] * 26},
         {"operation": "impact", "entries": [{"key": "k"}]},
+        {"operation": "impact", "entries": [{"key": "k", "title": "   "}]},
+        {"operation": "impact", "entries": [{"key": " ", "title": "t"}]},
+        {"operation": "impact", "entries": [{"key": "k", "title": "t", "doi": "\t"}]},
         {"operation": "impact", "entries": [entry], "providers": ["crossref"]},
         {"query": "q", "entries": [entry]},
     ):

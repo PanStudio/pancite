@@ -1,13 +1,30 @@
 """Provider-independent records. Missing data stays missing."""
 
 from datetime import UTC, datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    model_validator,
+)
 
 
 def now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def nonblank(value: str) -> str:
+    if not value.strip():
+        raise ValueError("must not be blank")
+    return value
+
+
+# A string that must hold more than whitespace; a blank title would match a blank record.
+Text = Annotated[str, AfterValidator(nonblank)]
 
 
 class Model(BaseModel):
@@ -174,20 +191,20 @@ class EnhancementResult(Model):
 
 
 class ImpactEntry(Model):
-    key: str | None = Field(
+    key: Text | None = Field(
         default=None,
         min_length=1,
         max_length=200,
         description="Caller's label for the entry, such as a BibTeX key; echoed in the result.",
     )
-    identifier: str | None = Field(
+    identifier: Text | None = Field(
         default=None,
         min_length=1,
         max_length=2000,
         description="DOI or namespaced ID (doi:…, arXiv ID, pmid:…, PMC…, s2:…, OpenAlex W…). "
         "Preferred over title.",
     )
-    title: str | None = Field(
+    title: Text | None = Field(
         default=None,
         min_length=1,
         max_length=1000,
