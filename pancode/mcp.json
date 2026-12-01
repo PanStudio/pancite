@@ -12,6 +12,7 @@
       "timeoutMs": 120000,
       "toolActionClasses": {
         "batch-citations": "read",
+        "citation-impact": "read",
         "enhance-citation": "read",
         "find-open-access": "read",
         "find-scholar-id": "read",

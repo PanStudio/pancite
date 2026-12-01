@@ -1,9 +1,9 @@
 """Provider-independent records. Missing data stays missing."""
 
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
 
 def now() -> str:
@@ -171,3 +171,68 @@ class BatchResult(Model):
 class EnhancementResult(Model):
     bibtex: str
     warnings: list[str]
+
+
+class ImpactEntry(Model):
+    key: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        description="Caller's label for the entry, such as a BibTeX key; echoed in the result.",
+    )
+    identifier: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=2000,
+        description="DOI or namespaced ID (doi:…, arXiv ID, pmid:…, PMC…, s2:…, OpenAlex W…). "
+        "Preferred over title.",
+    )
+    title: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=1000,
+        description="Title to match when there is no identifier; a match must agree with it.",
+    )
+    year: int | None = Field(
+        default=None,
+        ge=1000,
+        le=2200,
+        description="Publication year; a title match more than one year away is ambiguous.",
+    )
+
+    @model_validator(mode="after")
+    def require_identity(self) -> Self:
+        if not self.identifier and not self.title:
+            raise ValueError("Each paper needs an identifier or a title.")
+        return self
+
+
+class ImpactItem(Model):
+    key: str | None = None
+    status: Literal["matched", "ambiguous", "not_found", "unavailable"]
+    provider: str | None = None
+    identifier: str | None = None
+    title: str | None = None
+    year: int | None = None
+    citation_count: int | None = Field(default=None, ge=0)
+    influential_citation_count: int | None = Field(default=None, ge=0)
+    observed_at: str | None = None
+    paper: Paper | None = None
+    issues: list[ProviderIssue] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ImpactResult(Model):
+    items: list[ImpactItem]
+    matched: int
+    ambiguous: int
+    not_found: int
+    unavailable: int
+    interpretation: str = (
+        "Each count is one provider's observation at observed_at. citation_count is the "
+        "provider's total; influential_citation_count is Semantic Scholar's own estimate of "
+        "citations in which this work strongly shaped the citing paper, and is null from other "
+        "providers. Do not sum or compare counts across providers, or use them alone to judge "
+        "quality. An ambiguous item carries the closest candidate, not an identity match; "
+        "not_found means a provider answered without a record, unavailable that none could answer."
+    )

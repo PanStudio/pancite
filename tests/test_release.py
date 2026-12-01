@@ -62,7 +62,7 @@ async def test_portable_plugin_schema_and_actual_connection():
         read_timeout_seconds=5,
     ) as client:
         listing = await client.list_tools()
-        assert len(listing.tools) == 11
+        assert len(listing.tools) == 12
         result = await client.call_tool("list-providers", {})
         assert not result.is_error
         assert len(result.structured_content["providers"]) == 10

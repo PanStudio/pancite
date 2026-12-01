@@ -49,6 +49,8 @@ from .models import (
     CitationResult,
     EnhancementResult,
     GraphResult,
+    ImpactEntry,
+    ImpactResult,
     MetricsResult,
     ProvidersResult,
     Resolution,
@@ -77,6 +79,7 @@ ProviderId = Literal[
     "wos",
 ]
 GraphProvider = Literal["semantic_scholar", "europe_pmc", "openalex", "serpapi", "searchapi"]
+ImpactProvider = Literal["semantic_scholar", "openalex"]
 Providers = Annotated[
     list[ProviderId] | None,
     Field(
@@ -171,7 +174,8 @@ stay in server configuration; never supply credentials in tool arguments.
 Call list-providers to see which sources are configured. Use arxiv for preprints, europe_pmc for
 biomedical and PubMed records, datacite for data and software, crossref for publisher metadata,
 and semantic_scholar or openalex for citation graphs. Commercial and institutional sources run
-only when the user has configured and asked for them. Follow next_offsets or next_cursors one
+only when the user has configured and asked for them. citation-impact reports citation and
+influential-citation counts for up to 25 works from Semantic Scholar, with OpenAlex as fallback. Follow next_offsets or next_cursors one
 provider at a time. Keep preprints and their published versions apart.
 
 verify-citation reports verified, mismatch, ambiguous, not_found or unavailable. match=identifier
@@ -409,6 +413,9 @@ def create_server(
     def runs_as_task(name: str, arguments: Mapping[str, Any]) -> bool:
         if name == "batch-citations":
             return True
+        if name == "citation-impact":
+            papers = arguments.get("papers")
+            return isinstance(papers, list) and len(papers) > 1
         if name != "search-papers":
             return False
         raw = arguments.get("providers")
@@ -481,6 +488,37 @@ def create_server(
                 await ctx.report_progress(done, total, f"Resolved {done}/{total} citations")
 
         return await _service(ctx).batch(identifiers, format, _ids(providers), progress)
+
+    @tool("citation-impact", "Get citation impact", READ)
+    async def citation_impact(
+        papers: Annotated[
+            list[ImpactEntry],
+            Field(
+                min_length=1,
+                max_length=25,
+                description="1–25 works, each with an identifier or a title (and optional year "
+                "and key); results keep this order.",
+            ),
+        ],
+        ctx: Context,
+        providers: Annotated[
+            list[ImpactProvider] | None,
+            Field(
+                min_length=1,
+                max_length=2,
+                description="Sources in fallback order. Omit for semantic_scholar, then openalex "
+                "when OPENALEX_API_KEY is set.",
+            ),
+        ] = None,
+    ) -> ImpactResult:
+        """Citation count and Semantic Scholar's influential-citation count for up to 25 works, with the source record behind each. Semantic Scholar answers first (key optional); OpenAlex cited_by_count is the fallback when configured. A title match must agree with the supplied title and year, else the item is ambiguous. Reports progress; clients that declare the MCP Tasks extension get a task for more than one work. Example: {"papers": [{"key": "lecun2015", "identifier": "10.1038/nature14539"}, {"key": "vaswani2017", "title": "Attention Is All You Need", "year": 2017}]}"""
+
+        async def progress(done: int, total: int) -> None:
+            if not task_run.get():
+                await ctx.report_progress(done, total, f"Looked up {done}/{total} works")
+
+        chosen: list[str] | None = list(providers) if providers is not None else None
+        return await _service(ctx).impact(papers, chosen, progress)
 
     @tool("enhance-citation", "Normalize BibTeX", LOCAL)
     async def enhance_citation(

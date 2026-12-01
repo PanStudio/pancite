@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `citation-impact` returns the citation count and Semantic Scholar's influential-citation count
+  for 1–25 works, each named by identifier or by a title match checked against the supplied
+  title and year. Semantic Scholar answers first, with or without a key; OpenAlex
+  `cited_by_count` is the fallback when `OPENALEX_API_KEY` is set. Each item is `matched`,
+  `ambiguous`, `not_found` or `unavailable` and carries its source record. More than one work
+  runs as a task for clients that declare the Tasks extension.
+- The PanWrite companion adds `operation: "impact"` for 1–25 `{key, title, doi?, year?}` entries
+  over `citation-impact`, in the same `pancite.panwrite/v1` envelope. `providers` and
+  `timeout_seconds` default per operation (20 s for search, 90 s for impact).
 - The 0.1 Python compatibility surface is gone: the `pancite.llm_factory`, `pancite.elicitation`
   and `pancite.tools` modules and the `legacy-ai` extra. The MCP server never used them. Python
   callers use `pancite.service.ResearchService`.

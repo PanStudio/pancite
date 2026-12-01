@@ -10,7 +10,7 @@ Use the pinned `pancite==0.3.0` package from PyPI.
 4. Configure an MCP stdio connection with executable `uvx` and separate arguments
    `--from`, `pancite==0.3.0`, `pancite`, `--no-env-file`.
    Use an absolute uvx executable path if the client has a restricted PATH.
-5. Restart that connection, list tools, and call `list-providers`. Expect 11 tools and ten
+5. Restart that connection, list tools, and call `list-providers`. Expect 12 tools and ten
    provider entries. No API key is required and no provider call is needed for this check.
 6. With the user's intended network scope, try `search-papers` using a public topic,
    `providers: ["crossref"]`, and `limit: 3`. Inspect partial errors and source records.

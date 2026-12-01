@@ -138,3 +138,9 @@ class Provider:
         raise ProviderError(
             self.id, "unsupported_operation", f"Does not expose {direction} through PanCite."
         )
+
+    async def impact(
+        self, identifier: Identifier | None, title: str | None
+    ) -> tuple[Paper, int | None]:
+        """A work's record with its citation count and, where reported, influential citations."""
+        raise ProviderError(self.id, "unsupported_operation", "Does not report citation impact.")
