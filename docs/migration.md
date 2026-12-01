@@ -61,9 +61,9 @@ revisions. The tests exercise both the current revision and the SDK's legacy han
 real stdio and HTTP transports.
 
 PanCite declares read-only tools, input and output schemas, stable tool ordering, private
-resource-content cache hints, two prompts, and two resources. Tool exceptions become proper
+resource-content cache hints, two prompts, and three resources. Tool exceptions become proper
 MCP tool errors. Batch work reports progress and propagates cancellation. Clients that support the
-`io.modelcontextprotocol/skills` extension also receive the `evidence-policy` Agent Skill, and clients that declare
+`io.modelcontextprotocol/skills` extension also receive four skills, and clients that declare
 `io.modelcontextprotocol/tasks` receive tasks to poll from batch citation exports and
 multi-provider searches. Inline file arguments on
 `verify-citation` and `enhance-citation` follow the experimental `io.modelcontextprotocol/files`

@@ -94,13 +94,14 @@ after `pancode mcp trust pancite --network`.
 
 ## Skills
 
-This plugin bundles no `SKILL.md`. It configures the MCP server, and the server serves the
-`evidence-policy` Agent Skill over `skills/list` to clients that support MCP skills.
+PanCite owns its Agent Skills and ships them over MCP to every client that supports MCP skills,
+so this plugin bundles no `SKILL.md`. The server serves `evidence-policy`, `research-workflows`,
+`literature-review` and `bibliography-audit` over `skills/list`, plus the `literature-review`
+and `bibliography-audit` prompts and the `pancite://methodology` and `pancite://workflows`
+resources.
 
-Once PanCode's hub lists this plugin as `pancite`, two hub packages use its tools: the
-`citation-check` Agent Skill in the hub `literature` Agent Plugin, and the standalone
-`arxiv-literature` Agent Skill. Until then the hub declares this server under its former id,
-`cite-nexus`, and installing both this plugin and the hub's `cite-nexus` plugin starts two
+PanCode's hub still declares this server under its former id, `cite-nexus`. Until it lists this
+plugin as `pancite`, installing both this plugin and the hub's `cite-nexus` plugin starts two
 copies of the server.
 """
 

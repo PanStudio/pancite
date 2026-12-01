@@ -58,7 +58,7 @@ async def test_protocol_schemas_resources_prompts_and_errors(mode, records):
                 failed = await client.call_tool(name, arguments)
                 assert failed.is_error, name
             resources = await client.list_resources()
-            assert len(resources.resources) == 3
+            assert len(resources.resources) == 7
             methodology = await client.read_resource("pancite://methodology")
             assert "untrusted" in methodology.contents[0].text
             providers = await client.read_resource("pancite://providers")
@@ -263,7 +263,12 @@ async def test_skills_manifests_match_the_files_resources_read_returns():
                 assert _frontmatter(read.contents[0].text) == skill["frontmatter"]
             fetched = await _request(client, "skills/get", {"uri": skill["uri"]})
             assert fetched["skill"] == skill
-        assert names == ["evidence-policy"]
+        assert names == [
+            "evidence-policy",
+            "research-workflows",
+            "literature-review",
+            "bibliography-audit",
+        ]
         with pytest.raises(MCPError) as unknown:
             await _request(client, "skills/get", {"uri": "skill://pancite/missing/SKILL.md"})
         assert unknown.value.error.code == -32602
@@ -272,7 +277,7 @@ async def test_skills_manifests_match_the_files_resources_read_returns():
             await _request(client, "skills/list", {})
         assert legacy.value.error.code == -32601
         uris = {str(r.uri) for r in (await client.list_resources()).resources}
-        assert "skill://pancite/evidence-policy/SKILL.md" in uris
+        assert "skill://pancite/literature-review/SKILL.md" in uris
 
 
 def _file(body: bytes, name: str, mime: str, **changes: Any) -> dict[str, Any]:
