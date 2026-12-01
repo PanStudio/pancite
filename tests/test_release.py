@@ -31,17 +31,25 @@ def test_registry_identity_schema_and_pypi_ownership_marker():
 
 
 async def test_portable_plugin_schema_and_actual_connection():
-    plugin = read("packaging/pancite/plugin.json")
-    config = read("packaging/pancite/mcp.json")
+    plugin = read("pancode/plugin.json")
+    portable = read("pancode/.mcp.json")
     jsonschema.validate(plugin, read("release/schemas/plugin-1.0.0.json"))
-    jsonschema.validate(config, read("release/schemas/mcp-1.0.0.json"))
-    compatibility = read("packaging/pancite/.codex-plugin/plugin.json")
-    assert plugin["version"] == compatibility["version"] == __version__
-    assert compatibility["mcpServers"] == "./.mcp.json"
-    server = config["mcpServers"]["pancite"]
-    assert server == read("packaging/pancite/.mcp.json")["mcpServers"]["pancite"]
+    # .mcp.json is the Claude Code and Codex file, which carries no $schema; its server shape is
+    # the Agent Plugins one.
+    mcp_schema = read("release/schemas/mcp-1.0.0.json")
+    jsonschema.validate({"$schema": mcp_schema["$id"], **portable}, mcp_schema)
+    codex = read("pancode/.codex-plugin/plugin.json")
+    claude = read("pancode/.claude-plugin/plugin.json")
+    assert plugin["version"] == codex["version"] == claude["version"] == __version__
+    assert codex["mcpServers"] == "./.mcp.json"
+    server = portable["mcpServers"]["pancite"]
+    pancode = read("pancode/mcp.json")["mcpServers"]["pancite"]
+    assert server == {key: pancode[key] for key in ("type", "command", "args")}
+    # The launch is `uvx --from pancite==<version> pancite ...`; run the installed entry point
+    # with the same server arguments so the check stays offline.
+    assert server["args"][:3] == ["--from", f"pancite=={__version__}", "pancite"]
     async with Client(
-        StdioServerParameters(command=server["command"], args=server["args"]),
+        StdioServerParameters(command="pancite", args=server["args"][3:]),
         read_timeout_seconds=5,
     ) as client:
         listing = await client.list_tools()

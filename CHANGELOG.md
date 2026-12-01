@@ -8,6 +8,10 @@
 - The per-release notes, publication records, launch kit and 41-channel marketplace tracker
   (`docs/release/`, `release/marketplace*.json|csv`, `scripts/marketplaces.py`) are removed.
   This changelog is the release history and `docs/release/README.md` the release checklist.
+- `pancode/` is the one Agent Plugin for PanCode, Claude Code and Codex. The Claude Code and
+  Codex manifests and `.mcp.json` moved there from `packaging/pancite/`, which is removed, and
+  every host now launches the pinned `uvx --from pancite==<version>` command instead of a
+  `pancite` already on `PATH`.
 - The CLI no longer reads `./.env` from the directory it is launched in. A `.env` there belongs to
   whatever project the MCP client started in, and could silently supply or override provider
   keys. Name a file with `--env-file PATH`, or pass variables through the client's `env` block.

@@ -2,8 +2,11 @@
   "mcpServers": {
     "pancite": {
       "type": "stdio",
-      "command": "pancite",
+      "command": "uvx",
       "args": [
+        "--from",
+        "pancite==0.3.0",
+        "pancite",
         "--no-env-file"
       ]
     }

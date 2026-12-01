@@ -78,9 +78,10 @@ Connect to `http://127.0.0.1:8000/mcp`. The CLI binds only to loopback and serve
 boundary. A public, multi-user deployment needs authentication, credential isolation and its
 own deployment integration; the CLI does not supply those features.
 
-### PanCode
+### Agent Plugin
 
-The `pancode/` directory is a PanCode pack that launches this release with `uvx`:
+The `pancode/` directory is PanCite's Agent Plugin. It launches this release with `uvx` in
+PanCode, Claude Code and Codex. In PanCode:
 
 ```bash
 pancode hub install <checkout>/pancode --user
@@ -90,7 +91,7 @@ pancode mcp trust pancite --surface   # prints the digest; repeat with --hash <d
 
 PanCode passes the server no key from your shell. Keyed providers need your own user-scope
 declaration with the keys in its `env`. See the
-[pack page](https://github.com/PanStudio/pancite/blob/master/pancode/README.md).
+[plugin page](https://github.com/PanStudio/pancite/blob/master/pancode/README.md).
 
 ## Sources and access
 

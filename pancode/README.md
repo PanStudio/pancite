@@ -1,6 +1,10 @@
-# PanCite for PanCode
+# PanCite Agent Plugin
 
-This pack runs the PanCite MCP server in PanCode. PanCite is licensed under Apache-2.0.
+This Agent Plugin runs the PanCite MCP server. One directory serves PanCode, Claude Code and
+Codex: `plugin.json` and `mcp.json` are the Agent Plugins 1.0.0 manifests PanCode reads, and
+`.claude-plugin/`, `.codex-plugin/` and `.mcp.json` are the manifests those hosts read. The
+plugin carries content only and runs no code inside its host. PanCite is licensed under
+Apache-2.0.
 
 ## Install
 
@@ -50,6 +54,12 @@ in your shell reaches this server, and the pack sets none. The free providers ne
 use a keyed or metered provider, write your own user-scope server declaration with the keys in
 its `env`. Choosing such a provider accepts that provider's terms; see
 [providers](https://github.com/PanStudio/pancite/blob/v0.3.0/docs/providers.md).
+
+## Claude Code and Codex
+
+Both hosts load this directory unchanged and start the server from `.mcp.json` with the same
+pinned `uvx` launch, without PanCode's action classes. Pass optional provider keys through the
+host's own environment or secret settings; none are bundled here.
 
 ## Network
 
