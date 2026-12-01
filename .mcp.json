@@ -5,7 +5,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "pancite==0.3.0",
+        "pancite==0.4.0",
         "pancite",
         "--no-env-file"
       ]

@@ -21,7 +21,7 @@ from pydantic import Field, ValidationError, model_validator
 
 from . import __version__
 from .citations import bibtex, warnings
-from .models import ImpactResult, Model, ProvidersResult, SearchResult
+from .models import ImpactResult, Model, ProvidersResult, SearchResult, Text
 
 SCHEMA: Literal["pancite.panwrite/v1"] = "pancite.panwrite/v1"
 MAX_INPUT = 16384
@@ -65,9 +65,9 @@ IMPACT_PROVIDERS: list[Provider] = ["semantic_scholar", "openalex"]
 
 
 class ImpactRequestEntry(Model):
-    key: Annotated[str, Field(min_length=1, max_length=200)]
-    title: Annotated[str, Field(min_length=1, max_length=1000)]
-    doi: Annotated[str, Field(min_length=1, max_length=512)] | None = None
+    key: Annotated[Text, Field(min_length=1, max_length=200)]
+    title: Annotated[Text, Field(min_length=1, max_length=1000)]
+    doi: Annotated[Text, Field(min_length=1, max_length=512)] | None = None
     year: Annotated[int, Field(strict=True, ge=1000, le=2200)] | None = None
 
 

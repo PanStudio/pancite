@@ -2,15 +2,15 @@
 
 **PanCite finds and checks research sources. PanWrite turns research into a writing workflow.**
 The companion links PanWrite's existing citation-search command to PanCite through real MCP
-stdio, preserving provenance and candidate status. PanCite 0.3.0 includes the companion.
-PanCite 0.3.0 speaks `pancite.panwrite/v1` and returns each source record in `pancite`. Use a
+stdio, preserving provenance and candidate status. PanCite 0.4.0 includes the companion.
+PanCite 0.4.0 speaks `pancite.panwrite/v1` and returns each source record in `pancite`. Use a
 PanWrite release that selects `--backend=pancite` and reads `PANWRITE_PANCITE_COMMAND`; earlier
 releases built for the `cite-nexus.wtfp/v1` protocol do not work with this release.
 
 ## Install the companion
 
 ```bash
-uv tool install pancite==0.3.0
+uv tool install pancite==0.4.0
 pancite-panwrite --check
 ```
 

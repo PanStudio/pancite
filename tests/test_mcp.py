@@ -709,7 +709,10 @@ async def test_citation_impact_tool_returns_its_schema_and_refuses_empty_entries
             result = await client.call_tool(
                 "citation-impact", {"papers": [{"key": "k", "identifier": "10.1234/example"}]}
             )
-            refused = await client.call_tool("citation-impact", {"papers": [{"key": "k"}]})
+            refused = [
+                await client.call_tool("citation-impact", {"papers": [paper]})
+                for paper in ({"key": "k"}, {"title": "   "}, {"identifier": " ", "title": "t"})
+            ]
     assert not result.is_error
     jsonschema.validate(result.structured_content, tool.output_schema)
     item = result.structured_content["items"][0]
@@ -718,4 +721,4 @@ async def test_citation_impact_tool_returns_its_schema_and_refuses_empty_entries
         910,
         7,
     )
-    assert refused.is_error
+    assert all(r.is_error for r in refused)

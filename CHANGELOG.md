@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-01
+
+PanCite 0.4.0 adds citation impact, serves its research skills, tasks and file arguments over
+current MCP extensions, and ships one Agent Plugin for PanCode. Tool names and provider IDs from
+0.3.0 are unchanged; `citation-impact` is new, for 12 tools in all. Two changes can break a setup:
+the CLI no longer reads `./.env` implicitly, and the 0.1 Python helper modules are removed.
 
 - `citation-impact` returns the citation count and Semantic Scholar's influential-citation count
   for 1–25 works, each named by identifier or by a title match checked against the supplied
   title and year. Semantic Scholar answers first, with or without a key; OpenAlex
   `cited_by_count` is the fallback when `OPENALEX_API_KEY` is set. Each item is `matched`,
   `ambiguous`, `not_found` or `unavailable` and carries its source record. More than one work
-  runs as a task for clients that declare the Tasks extension.
+  runs as a task for clients that declare the Tasks extension. A blank title, identifier or key
+  is refused before any request.
 - The PanWrite companion adds `operation: "impact"` for 1–25 `{key, title, doi?, year?}` entries
   over `citation-impact`, in the same `pancite.panwrite/v1` envelope. `providers` and
   `timeout_seconds` default per operation (20 s for search, 90 s for impact).
@@ -24,8 +30,8 @@
   `pancite` already on `PATH`.
 - `scripts/check_panwrite.py` exercises PanWrite's current dispatchers,
   `pancode/plugin/tools/panwrite-tool.js` always and `vendors/claude/tools/panwrite-tool.js` when
-  that directory exists, and checks for `panwrite_status`. Docs name PanCode and Claude Code as the hosts with the dispatcher
-  binding and drop the old host and WTF-P names.
+  that directory exists, and checks for `panwrite_status`. Docs name PanCode and Claude Code as
+  the hosts with the dispatcher binding and drop the old host and WTF-P names.
 - The CLI no longer reads `./.env` from the directory it is launched in. A `.env` there belongs to
   whatever project the MCP client started in, and could silently supply or override provider
   keys. Name a file with `--env-file PATH`, or pass variables through the client's `env` block.
