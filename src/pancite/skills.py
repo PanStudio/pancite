@@ -11,6 +11,7 @@ import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from importlib import resources as package_data
 from typing import Any
 
 from mcp.server.context import ServerRequestContext
@@ -24,6 +25,10 @@ SKILLS_EXTENSION = "io.modelcontextprotocol/skills"
 # Agent Skills naming: 1-64 lowercase letters, digits and single hyphens, no edge hyphens.
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 LISTING_TTL_MS = 3_600_000
+FRONTMATTER = re.compile(
+    r'---\nname: (?P<name>[^\n]+)\ndescription: (?P<description>"[^\n]*")\n---\n\n(?P<body>.+)',
+    re.S,
+)
 
 
 @dataclass(frozen=True)
@@ -47,6 +52,26 @@ class Skill:
     @property
     def frontmatter(self) -> dict[str, str]:
         return {"name": self.name, "description": self.description}
+
+    @classmethod
+    def load(cls, package: str, name: str) -> "Skill":
+        """Read <package>/skill_files/<name>/SKILL.md, shipped as package data.
+
+        The file must be exactly what skill_md() generates from its own frontmatter and body,
+        so the served bytes, the listing frontmatter and the file on disk are one text.
+        """
+        text = (package_data.files(package) / "skill_files" / name / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        match = FRONTMATTER.fullmatch(text)
+        if match is None:
+            raise ValueError(f"Skill {name}: SKILL.md needs name and description frontmatter")
+        if match["name"] != name:
+            raise ValueError(f"Skill {name}: frontmatter names {match['name']!r}")
+        skill = cls(name, json.loads(match["description"]), match["body"])
+        if skill.skill_md() != text:
+            raise ValueError(f"Skill {name}: SKILL.md is not in canonical form")
+        return skill
 
     def skill_md(self) -> str:
         # The name pattern is a safe plain YAML scalar. A JSON string is a valid YAML

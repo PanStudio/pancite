@@ -198,12 +198,14 @@ retrieved. An explicit `providers` list instead checks each compatible selected 
 retains evidence and disagreements. Native identifiers route to their corresponding source.
 A title search always returns candidates; it never silently declares the first result a match.
 
-Read the MCP resources `pancite://methodology`, `pancite://providers` and
-`pancite://workflows` for machine-accessible guidance. Clients that support the
-`io.modelcontextprotocol/skills` extension also get four skills through `skills/list`:
-`evidence-policy`, `research-workflows`, `literature-review` and `bibliography-audit`. Each
-`SKILL.md` is readable as a `skill://pancite/<name>/SKILL.md` resource, and the listing carries
-its SHA-256 digest and size.
+Read the MCP resources `pancite://methodology` and `pancite://providers` for
+machine-accessible guidance. Clients that support the `io.modelcontextprotocol/skills`
+extension also get three skills through `skills/list`: `evidence-policy`, `literature-review`
+and `bibliography-audit`. Each `SKILL.md` ships inside the package under
+`pancite/skill_files/<name>/` and is readable as a `skill://pancite/<name>/SKILL.md` resource,
+and the listing carries its SHA-256 digest and size. `pancite://methodology` serves the
+`evidence-policy` body, and the `literature-review` and `bibliography-audit` prompts embed their
+skill's body, so every surface reads the same text.
 
 File arguments are experimental and follow the draft `io.modelcontextprotocol/files` extension.
 `verify-citation` (one BibTeX entry, RIS record or CSL-JSON item, or text holding an identifier)

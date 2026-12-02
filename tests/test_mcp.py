@@ -58,7 +58,7 @@ async def test_protocol_schemas_resources_prompts_and_errors(mode, records):
                 failed = await client.call_tool(name, arguments)
                 assert failed.is_error, name
             resources = await client.list_resources()
-            assert len(resources.resources) == 7
+            assert len(resources.resources) == 5
             methodology = await client.read_resource("pancite://methodology")
             assert "untrusted" in methodology.contents[0].text
             providers = await client.read_resource("pancite://providers")
@@ -69,6 +69,7 @@ async def test_protocol_schemas_resources_prompts_and_errors(mode, records):
                 "literature-review", {"topic": "Reproducible research"}
             )
             assert "Reproducible research" in prompt.messages[0].content.text
+            assert "pancite://workflows" not in {str(r.uri) for r in resources.resources}
 
 
 @pytest.mark.parametrize("mode", ["auto", "legacy"])
@@ -270,7 +271,6 @@ async def test_skills_manifests_match_the_files_resources_read_returns():
             assert fetched["skill"] == skill
         assert names == [
             "evidence-policy",
-            "research-workflows",
             "literature-review",
             "bibliography-audit",
         ]
@@ -722,3 +722,22 @@ async def test_citation_impact_tool_returns_its_schema_and_refuses_empty_entries
         7,
     )
     assert all(r.is_error for r in refused)
+
+
+async def test_every_skill_surface_serves_the_shipped_skill_md():
+    from importlib.resources import files
+
+    root = files("pancite") / "skill_files"
+    shipped = {d.name: (d / "SKILL.md").read_text(encoding="utf-8") for d in root.iterdir()}
+    assert set(shipped) == {"evidence-policy", "literature-review", "bibliography-audit"}
+    bodies = {name: text.split("---\n\n", 1)[1] for name, text in shipped.items()}
+    async with Client(create_server(Settings()), mode="auto", read_timeout_seconds=5) as client:
+        for name, text in shipped.items():
+            read = await client.read_resource(f"skill://pancite/{name}/SKILL.md")
+            assert read.contents[0].text == text
+        methodology = await client.read_resource("pancite://methodology")
+        assert methodology.contents[0].text == bodies["evidence-policy"]
+        review = await client.get_prompt("literature-review", {"topic": "t"})
+        assert bodies["literature-review"] in review.messages[0].content.text
+        audit = await client.get_prompt("bibliography-audit", {"bibliography": "b"})
+        assert bodies["bibliography-audit"] in audit.messages[0].content.text
