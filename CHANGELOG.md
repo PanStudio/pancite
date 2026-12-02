@@ -22,9 +22,9 @@ removed along with the remaining CiteNexus and WTF-P notes.
   refused access and needs no API key instead of telling the caller to check an API key.
 - A record with no authors now reports `authors_complete` as `false`, and exporting it warns once
   that no authors were supplied.
-- The set of keyed providers is derived from each provider class's `credential` and
-  `optional_credential` declarations (with Semantic Scholar declaring its optional key) instead of
-  a hand-maintained list. `scripts/prepare_release.py` also generates and `--check`s
+- The set of keyed providers is derived from each provider class's `credential` field and its
+  `optional_credential` flag (true on Semantic Scholar, whose key is optional) instead of a
+  hand-maintained list. `scripts/prepare_release.py` also generates and `--check`s
   `.pancode/mcp.yaml` from `PANCODE_READ_TOOLS` as a project-scope PanCode declaration running
   `uv run --frozen pancite --no-env-file` from the checkout.
 
