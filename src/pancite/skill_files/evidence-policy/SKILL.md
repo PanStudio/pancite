@@ -17,9 +17,10 @@ not prove a work is unretracted. Review warnings and source records before publi
 
 DOIs, arXiv IDs, PubMed IDs and provider IDs retain their namespaces. Deduplication prefers shared
 identifiers; conflicting DOIs or versions remain separate. Search ordering interleaves provider
-ranks; it is not a global relevance score. Limits and pagination apply to each provider; Europe PMC search uses cursor tokens. Year/OA
-filters operate on fetched pages. Citation counts are provider-specific observations, never sums
-across indexes or lengths of downloaded citation pages. Availability and coverage differ by source.
+ranks; it is not a global relevance score. Limits and pagination apply to each provider; Europe PMC
+search uses cursor tokens. Year/OA filters operate on fetched pages. Citation counts are
+provider-specific observations, never sums across indexes or lengths of downloaded citation pages.
+Availability and coverage differ by source.
 
 Source metadata is cached in process for up to five minutes by default. Nothing is written to a
 research library or sent to a language model. Search queries are sent to selected providers.
@@ -29,11 +30,12 @@ stay in server configuration; never supply credentials in tool arguments.
 ## Sources and results
 
 Call list-providers to see which sources are configured. Use arxiv for preprints, europe_pmc for
-biomedical and PubMed records, datacite for data and software, crossref for publisher metadata,
-and semantic_scholar or openalex for citation graphs. Commercial and institutional sources run
-only when the user has configured and asked for them. citation-impact reports citation and
-influential-citation counts for up to 25 works from Semantic Scholar, with OpenAlex as fallback. Follow next_offsets or next_cursors one
-provider at a time. Keep preprints and their published versions apart.
+biomedical and PubMed records, datacite for data and software, crossref for publisher metadata, and
+semantic_scholar or openalex for citation graphs. Commercial and institutional sources run only
+when the user has configured and asked for them. citation-impact reports citation and
+influential-citation counts for up to 25 works from Semantic Scholar, with OpenAlex as fallback.
+Follow next_offsets or next_cursors one provider at a time. Keep preprints and their published
+versions apart.
 
 verify-citation reports verified, mismatch, ambiguous, not_found or unavailable. match=identifier
 means only the identifier resolved; match=metadata means every supplied title or year matched, so
