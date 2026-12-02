@@ -44,6 +44,8 @@ class Provider:
     documentation = ""
     required_env: tuple[str, ...] = ()
     credential: str | None = None
+    # A Settings field holding a key the provider uses when present but does not require.
+    optional_credential: str | None = None
     kinds: tuple[str, ...] = ()
     capabilities: tuple[str, ...] = ("search", "resolve")
     max_limit = 50

@@ -177,3 +177,13 @@ async def test_owned_client_offers_post_handshake_auth_like_the_stdlib_https_cli
         assert created["verify"].check_hostname is True
     finally:
         await http.close()
+
+
+def test_keyed_providers_come_from_the_provider_declarations():
+    from pancite.http import keyed_providers
+    from pancite.providers import PROVIDER_CLASSES
+
+    declared = {p.id for p in PROVIDER_CLASSES if p.credential or p.optional_credential}
+    assert keyed_providers() == declared
+    assert {"semantic_scholar", "openalex", "serpapi", "scopus"} <= declared
+    assert not {"crossref", "datacite", "europe_pmc", "arxiv"} & declared

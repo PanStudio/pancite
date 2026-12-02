@@ -1,6 +1,7 @@
 """Bounded asynchronous HTTP, per-provider pacing, retries and an in-memory cache."""
 
 import asyncio
+import functools
 import hashlib
 import json
 import time
@@ -14,8 +15,17 @@ import httpx2 as httpx
 from .config import Settings
 from .models import ProviderIssue, now
 
-# Sources PanCite reaches without any credential; a 401/403 from them is never a key problem.
-KEYLESS_PROVIDERS = frozenset({"crossref", "datacite", "europe_pmc", "arxiv", "unpaywall"})
+
+@functools.cache
+def keyed_providers() -> frozenset[str]:
+    """Provider IDs whose class declares a credential, required or optional.
+
+    Everything else (including Unpaywall, which takes only an email) sends no key, so a 401/403
+    from it is never a key problem. Imported lazily: the providers import this module.
+    """
+    from .providers import PROVIDER_CLASSES
+
+    return frozenset(p.id for p in PROVIDER_CLASSES if p.credential or p.optional_credential)
 
 
 class ProviderError(Exception):
@@ -126,7 +136,7 @@ class HTTP:
                             "access_denied",
                             f"Provider refused access (HTTP {status}); it needs no API key, so "
                             "this is a block or rate limit on its side or this network."
-                            if provider in KEYLESS_PROVIDERS
+                            if provider not in keyed_providers()
                             else "Check the API key, quota, and institutional entitlement.",
                         )
                     if status >= 300:
