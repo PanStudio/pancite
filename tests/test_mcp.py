@@ -759,7 +759,7 @@ def test_skill_load_accepts_crlf_skill_md_and_serves_lf_text(tmp_path, monkeypat
     import pancite.skills as skills
 
     good = skills.package_data.files("pancite") / "skill_files" / "evidence-policy" / "SKILL.md"
-    lf = good.read_bytes()
+    lf = good.read_text(encoding="utf-8").encode("utf-8")
     assert b"\r" not in lf
     target = tmp_path / "skill_files" / "evidence-policy"
     target.mkdir(parents=True)
