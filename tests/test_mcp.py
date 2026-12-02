@@ -755,13 +755,15 @@ def test_only_serpapi_api_key_configures_serpapi(monkeypatch):
     assert not Settings.from_env().serpapi_api_key
 
 
-def test_skill_load_refuses_crlf_skill_md(tmp_path, monkeypatch):
+def test_skill_load_accepts_crlf_skill_md_and_serves_lf_text(tmp_path, monkeypatch):
     import pancite.skills as skills
 
     good = skills.package_data.files("pancite") / "skill_files" / "evidence-policy" / "SKILL.md"
+    lf = good.read_bytes()
+    assert b"\r" not in lf
     target = tmp_path / "skill_files" / "evidence-policy"
     target.mkdir(parents=True)
-    (target / "SKILL.md").write_bytes(good.read_bytes().replace(b"\n", b"\r\n"))
+    (target / "SKILL.md").write_bytes(lf.replace(b"\n", b"\r\n"))
     monkeypatch.setattr(skills.package_data, "files", lambda _package: tmp_path)
-    with pytest.raises(ValueError, match="Skill evidence-policy"):
-        skills.Skill.load("pancite", "evidence-policy")
+    skill = skills.Skill.load("pancite", "evidence-policy")
+    assert skill.skill_md().encode("utf-8") == lf

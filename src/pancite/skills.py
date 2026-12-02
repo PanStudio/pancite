@@ -60,10 +60,8 @@ class Skill:
         The file must be exactly what skill_md() generates from its own frontmatter and body,
         so the served bytes, the listing frontmatter and the file on disk are one text.
         """
-        text = (
-            (package_data.files(package) / "skill_files" / name / "SKILL.md")
-            .read_bytes()
-            .decode("utf-8")
+        text = (package_data.files(package) / "skill_files" / name / "SKILL.md").read_text(
+            encoding="utf-8"
         )
         match = FRONTMATTER.fullmatch(text)
         if match is None:

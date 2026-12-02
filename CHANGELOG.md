@@ -5,9 +5,10 @@
 PanCite 0.5.0 moves its MCP skills to packaged `SKILL.md` files, removes the remaining legacy
 surface and tightens provider error and author-completeness reporting. Five changes can break a
 setup: the `research-workflows` skill and `pancite://workflows` resource are removed, `scholar_id`
-is removed from `get-citation` and `paper-metrics` (pass `identifier` with `scholar:<id>`
-instead), `verify-citation` no longer accepts `identifier` as an alias of `citation`, `SERP_API_KEY` and `SERPAPI_KEY` are no longer read (only `SERPAPI_API_KEY` is read),
-and `docs/migration.md` is removed along with the remaining CiteNexus and WTF-P notes.
+is removed from `get-citation` and `paper-metrics` (pass `identifier` with `scholar:<id>` instead),
+`verify-citation` no longer accepts `identifier` as an alias of `citation`, `SERP_API_KEY` and
+`SERPAPI_KEY` are no longer read (only `SERPAPI_API_KEY` is read), and `docs/migration.md` is
+removed along with the remaining CiteNexus and WTF-P notes.
 
 - Three `SKILL.md` files (`evidence-policy`, `literature-review` and `bibliography-audit`) live
   under `src/pancite/skill_files/<name>/SKILL.md` and ship in the wheel. `Skill.load` refuses
