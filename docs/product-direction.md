@@ -25,20 +25,6 @@ The promise is inspectable metadata and predictable behavior. Avoid claims of â€
 metadata. Coverage, licensing and source differences should be visible to both the assistant and
 the researcher.
 
-## Prepared for 0.2 (unreleased)
-
-Nine search adapters; optional Unpaywall DOI enrichment; identifier resolution; conservative
-version-aware deduplication; deterministic exports; reference verification; bounded batch export;
-source-specific metrics; citation/reference paging; current MCP support with backward compatibility;
-a credential-free default; documented provider boundaries; and an offline regression suite.
-The PanWrite companion adds a tested MCP process boundary to its existing citation-search
-command. The release kit includes registry and Agent Plugin metadata, installation guidance
-and listing assets; it does not publish or register anything.
-
-The live public-API smoke check demonstrated Crossref, DataCite, Europe PMC and arXiv search.
-Anonymous Semantic Scholar returned a rate limit. Licensed adapters were checked against documented
-contracts and synthetic fixtures; their real account entitlements remain untested.
-
 ## Immediate release focus
 
 Finish a reliable first-use experience before expanding the tool catalog: clean installed

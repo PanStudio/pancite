@@ -120,7 +120,7 @@ def test_bridge_environment_and_real_stdio_check(tmp_path, monkeypatch):
     env = {
         key: value
         for key, value in os.environ.items()
-        if key not in {"SERPAPI_API_KEY", "SERPAPI_KEY", "SERP_API_KEY", "PYTHONPATH"}
+        if key not in {"SERPAPI_API_KEY", "PYTHONPATH"}
     }
     result = subprocess.run(
         [sys.executable, "-m", "pancite.panwrite", "--check"],

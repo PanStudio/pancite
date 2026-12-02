@@ -166,7 +166,7 @@ Ask your assistant to use the tools directly, or start with the `literature-revi
 | `citation-impact` | Citation and influential-citation counts for 1–25 works by identifier or checked title match; Semantic Scholar first, OpenAlex as fallback |
 | `find-open-access` | Find source-reported OA locations, with optional Unpaywall enrichment |
 | `enhance-citation` | Normalize BibTeX formatting while preserving supplied bibliographic facts |
-| `find-scholar-id` | Legacy Scholar discovery through SerpAPI or SearchApi; returns candidates for review |
+| `find-scholar-id` | Google Scholar discovery through SerpAPI or SearchApi; returns candidates for review |
 
 `search-papers` defaults to 10 results **per provider**, not 10 overall. Results interleave each
 provider's ranking, then merge compatible records. `limit` is 1–50, or at most 20 when using
@@ -258,7 +258,7 @@ bounded and partitions responses by credentials. Responses larger than 8 MB are 
 `Retry-After` cooldowns return a provider issue instead of holding the call open. Keys and upstream
 error bodies are excluded from tool errors. Local stderr logging keeps stdout clean for MCP.
 
-See [provider details](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/providers.md), [migration notes](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/migration.md), and
+See [provider details](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/providers.md) and
 [product direction](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/product-direction.md) for access nuances and boundaries.
 
 ## Development and verification

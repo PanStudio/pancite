@@ -49,7 +49,7 @@ access guarantee or hardcode a free credit allowance. Work, DOI and PubMed looku
 ## Commercial and institutional sources
 
 **[SerpAPI Google Scholar](https://serpapi.com/google-scholar-api)** is explicitly selected through
-`serpapi`, the legacy `find-scholar-id`, or a `scholar:` identifier. Its numeric cluster IDs are
+`serpapi`, `find-scholar-id`, or a `scholar:` identifier. Its numeric cluster IDs are
 local to Google Scholar, not universal research identifiers. Result IDs are not cluster IDs.
 Citation counts come from `inline_links.cited_by.total`; search snippets are never relabeled as
 abstracts, and author lists are marked incomplete. The adapter supports up to 20 results per page

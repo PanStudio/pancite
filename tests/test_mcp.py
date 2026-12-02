@@ -100,7 +100,7 @@ async def test_tools_resources_and_prompts_describe_themselves(mode):
                 array = properties["providers"]["anyOf"][0]
                 assert array["items"]["enum"] == expected
                 assert (array["minItems"], array["maxItems"]) == (1, len(expected))
-            for one, other in [("identifier", "scholar_id"), ("citation", "identifier")]:
+            for one, other in [("citation", "identifier")]:
                 if one in properties and other in properties:
                     for name in (one, other):
                         assert "exactly one of" in properties[name]["description"]
@@ -214,11 +214,7 @@ def test_cli_provider_listing_never_prints_secret(tmp_path):
 
 def test_cli_reads_only_an_explicitly_named_env_file(tmp_path):
     (tmp_path / ".env").write_text("SERPAPI_API_KEY=from-the-launch-directory\n")
-    env = {
-        k: v
-        for k, v in os.environ.items()
-        if k not in {"SERPAPI_API_KEY", "SERP_API_KEY", "SERPAPI_KEY"}
-    }
+    env = {k: v for k, v in os.environ.items() if k != "SERPAPI_API_KEY"}
 
     def serpapi_available(*extra: str) -> bool:
         result = subprocess.run(
@@ -741,3 +737,21 @@ async def test_every_skill_surface_serves_the_shipped_skill_md():
         assert bodies["literature-review"] in review.messages[0].content.text
         audit = await client.get_prompt("bibliography-audit", {"bibliography": "b"})
         assert bodies["bibliography-audit"] in audit.messages[0].content.text
+
+
+async def test_scholar_id_argument_is_gone():
+    async with Client(create_server(Settings()), mode="auto", read_timeout_seconds=5) as client:
+        for tool in (await client.list_tools()).tools:
+            assert "scholar_id" not in tool.input_schema.get("properties", {}), tool.name
+            assert "legacy" not in (tool.description or "").casefold(), tool.name
+        for name in ("get-citation", "paper-metrics"):
+            result = await client.call_tool(name, {"scholar_id": "123"})
+            assert result.is_error, name
+
+
+def test_only_serpapi_api_key_configures_serpapi(monkeypatch):
+    for key in ("SERPAPI_API_KEY", "SERP_API_KEY", "SERPAPI_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("SERP_API_KEY", "x")
+    monkeypatch.setenv("SERPAPI_KEY", "y")
+    assert not Settings.from_env().serpapi_api_key

@@ -43,9 +43,6 @@ class Settings(BaseModel):
             "cache_size": "PANCITE_CACHE_SIZE",
         }
         values = {field: os.environ[key] for field, key in names.items() if os.environ.get(key)}
-        if "serpapi_api_key" not in values:
-            if alias := os.getenv("SERP_API_KEY") or os.getenv("SERPAPI_KEY"):
-                values["serpapi_api_key"] = alias
         providers = os.getenv("PANCITE_DEFAULT_PROVIDERS")
         if providers:
             values["default_providers"] = tuple(  # type: ignore[assignment]

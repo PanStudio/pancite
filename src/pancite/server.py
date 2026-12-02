@@ -161,12 +161,6 @@ def _ids(providers: list[ProviderId] | None) -> list[str] | None:
     return list(providers) if providers is not None else None
 
 
-def _identifier(identifier: str | None, scholar_id: str | None) -> str:
-    if bool(identifier) == bool(scholar_id):
-        raise ValueError("Provide exactly one of identifier or the legacy scholar_id argument.")
-    return identifier or f"scholar:{scholar_id}"
-
-
 def _reported(fn: Callable[..., Any], is_async: bool) -> Callable[..., Any]:
     """Pass anticipated service failures to the model as readable tool errors, and results as compact JSON.
 
@@ -431,7 +425,7 @@ def create_server(
         ],
         ctx: Context,
     ) -> SearchResult:
-        """Legacy Google Scholar discovery via paid SerpAPI or SearchApi. Returns candidates with namespaced cluster IDs; the first result is not identity proof. Requires SERPAPI_API_KEY or SEARCHAPI_API_KEY. Example: {"query": "attention is all you need"}"""
+        """Google Scholar discovery via paid SerpAPI or SearchApi. Returns candidates with namespaced cluster IDs; the first result is not identity proof. Requires SERPAPI_API_KEY or SEARCHAPI_API_KEY. Example: {"query": "attention is all you need"}"""
         svc = _service(ctx)
         provider = (
             "searchapi"
@@ -444,26 +438,14 @@ def create_server(
     async def get_citation(
         ctx: Context,
         identifier: Annotated[
-            Query | None,
-            Field(
-                description="DOI or namespaced ID to export (the forms resolve-paper accepts). "
-                "Provide exactly one of identifier or scholar_id."
-            ),
-        ] = None,
+            Query,
+            Field(description="DOI or namespaced ID to export (the forms resolve-paper accepts)."),
+        ],
         format: Format = "bibtex",
         providers: Providers = None,
-        scholar_id: Annotated[
-            Query | None,
-            Field(
-                description="Legacy Google Scholar cluster ID, the same as identifier "
-                "scholar:<id>. Provide exactly one of identifier or scholar_id."
-            ),
-        ] = None,
     ) -> CitationResult:
-        """Resolve a DOI or namespaced ID and export deterministic BibTeX, RIS or CSL-JSON with provenance and missing-field warnings. Legacy scholar_id remains accepted. Example: {"identifier": "10.1038/nature14539", "format": "bibtex"}"""
-        return await _service(ctx).citation(
-            _identifier(identifier, scholar_id), format, _ids(providers)
-        )
+        """Resolve a DOI or namespaced ID and export deterministic BibTeX, RIS or CSL-JSON with provenance and missing-field warnings. Example: {"identifier": "10.1038/nature14539", "format": "bibtex"}"""
+        return await _service(ctx).citation(identifier, format, _ids(providers))
 
     @tool("list-providers", "List providers", LOCAL)
     async def list_providers(ctx: Context) -> ProvidersResult:
@@ -474,23 +456,15 @@ def create_server(
     async def paper_metrics(
         ctx: Context,
         identifier: Annotated[
-            Query | None,
+            Query,
             Field(
-                description="DOI or namespaced ID of the work (the forms resolve-paper accepts). "
-                "Provide exactly one of identifier or scholar_id."
+                description="DOI or namespaced ID of the work (the forms resolve-paper accepts)."
             ),
-        ] = None,
+        ],
         providers: Providers = None,
-        scholar_id: Annotated[
-            Query | None,
-            Field(
-                description="Legacy Google Scholar cluster ID, the same as identifier "
-                "scholar:<id>. Provide exactly one of identifier or scholar_id."
-            ),
-        ] = None,
     ) -> MetricsResult:
         """Retrieve observed citation counts by provider and index, never an estimated impact factor or sample length. Select multiple providers to compare coverage. Example: {"identifier": "10.1038/nature14539", "providers": ["crossref", "openalex"]}"""
-        return await _service(ctx).metrics(_identifier(identifier, scholar_id), _ids(providers))
+        return await _service(ctx).metrics(identifier, _ids(providers))
 
     @tool("related-papers", "List citing papers or references", READ)
     async def related_papers(

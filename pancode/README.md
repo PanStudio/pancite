@@ -73,7 +73,3 @@ so this plugin bundles no `SKILL.md`. The server serves `evidence-policy`, `lite
 and `bibliography-audit` over `skills/list`, plus the `literature-review` and
 `bibliography-audit` prompts and the `pancite://methodology` resource, all from the same
 `SKILL.md` text.
-
-PanCode's hub still declares this server under its former id, `cite-nexus`. Until it lists this
-plugin as `pancite`, installing both this plugin and the hub's `cite-nexus` plugin starts two
-copies of the server.
