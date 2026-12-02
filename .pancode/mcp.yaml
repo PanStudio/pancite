@@ -3,7 +3,7 @@ version: 1
 servers:
   - id: pancite
     command: uv
-    args: [run, pancite, --no-env-file]
+    args: [run, --frozen, pancite, --no-env-file]
     cwd: .
     timeoutMs: 120000
     toolActionClasses:

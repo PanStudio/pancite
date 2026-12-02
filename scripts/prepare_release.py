@@ -112,7 +112,7 @@ def project_declaration() -> str:
         "servers:\n"
         "  - id: pancite\n"
         "    command: uv\n"
-        "    args: [run, pancite, --no-env-file]\n"
+        "    args: [run, --frozen, pancite, --no-env-file]\n"
         "    cwd: .\n"
         "    timeoutMs: 120000\n"
         "    toolActionClasses:\n" + tools

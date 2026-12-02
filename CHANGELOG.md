@@ -16,6 +16,8 @@ removed along with the remaining CiteNexus and WTF-P notes.
   and the `literature-review` and `bibliography-audit` prompts all serve the same text. The
   evidence-table retrieval dates, incomplete-author review and open-access steps from the removed
   `research-workflows` skill are folded into the remaining skills.
+- A root `.gitattributes` checks out every `*.md` file with LF line endings, so `SKILL.md` files
+  and the wheel built from them are byte-identical on Windows checkouts.
 - A 401 or 403 response from a provider that needs no API key now reports that the provider
   refused access and needs no API key instead of telling the caller to check an API key.
 - A record with no authors now reports `authors_complete` as `false`, and exporting it warns once
@@ -24,7 +26,7 @@ removed along with the remaining CiteNexus and WTF-P notes.
   `optional_credential` declarations (with Semantic Scholar declaring its optional key) instead of
   a hand-maintained list. `scripts/prepare_release.py` also generates and `--check`s
   `.pancode/mcp.yaml` from `PANCODE_READ_TOOLS` as a project-scope PanCode declaration running
-  `uv run pancite --no-env-file` from the checkout.
+  `uv run --frozen pancite --no-env-file` from the checkout.
 
 ## 0.4.0 — 2026-12-01
 
