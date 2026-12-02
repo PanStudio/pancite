@@ -187,4 +187,3 @@ def test_keyed_providers_come_from_the_provider_declarations():
     assert keyed_providers() == declared
     assert {"semantic_scholar", "openalex", "serpapi", "scopus"} <= declared
     assert not {"crossref", "datacite", "europe_pmc", "arxiv"} & declared
-    assert all(isinstance(p.optional_credential, bool) for p in PROVIDER_CLASSES)

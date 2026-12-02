@@ -17,7 +17,7 @@ removed along with the remaining CiteNexus and WTF-P notes.
   evidence-table retrieval dates, incomplete-author review and open-access steps from the removed
   `research-workflows` skill are folded into the remaining skills.
 - A root `.gitattributes` checks out every `*.md` file with LF line endings, so `SKILL.md` files
-  and the wheel built from them are byte-identical on Windows checkouts.
+  are byte-identical on Windows checkouts.
 - A 401 or 403 response from a provider that needs no API key now reports that the provider
   refused access and needs no API key instead of telling the caller to check an API key.
 - A record with no authors now reports `authors_complete` as `false`, and exporting it warns once
