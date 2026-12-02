@@ -36,15 +36,15 @@ influential-citation counts for up to 25 works from Semantic Scholar, with OpenA
 provider at a time. Keep preprints and their published versions apart.
 
 verify-citation reports verified, mismatch, ambiguous, not_found or unavailable. match=identifier
-means only the identifier resolved; match=metadata means the title and year matched too, so pass
-expected_title and expected_year when the entry has them. unavailable is a provider failure and
+means only the identifier resolved; match=metadata means every supplied title or year matched, so
+pass both expected_title and expected_year when the entry has them. unavailable is a provider failure and
 is not evidence of a fabricated citation. Export with batch-citations only resolved identifiers.
 
 find-open-access returns reported legal OA locations; UNPAYWALL_EMAIL enables optional Unpaywall
 enrichment. Empty locations means no OA evidence was found, not that the work is paywalled.
 
 A client that declares the io.modelcontextprotocol/tasks extension gets a task, not a result,
-from batch-citations and from search-papers across more than one provider. Poll tasks/get at
-pollIntervalMs until the status is completed (the result holds the tool result), failed or
+from batch-citations, from search-papers across more than one provider and from citation-impact
+for more than one work. Poll tasks/get at pollIntervalMs until the status is completed (the result holds the tool result), failed or
 cancelled; tasks/cancel stops the work. Tasks live in server memory for an hour and are lost on
 restart. Other clients get the result directly, with progress and cancellation.

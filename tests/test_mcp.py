@@ -100,7 +100,7 @@ async def test_tools_resources_and_prompts_describe_themselves(mode):
                 array = properties["providers"]["anyOf"][0]
                 assert array["items"]["enum"] == expected
                 assert (array["minItems"], array["maxItems"]) == (1, len(expected))
-            for one, other in [("citation", "identifier")]:
+            for one, other in [("citation", "file")]:
                 if one in properties and other in properties:
                     for name in (one, other):
                         assert "exactly one of" in properties[name]["description"]
@@ -657,7 +657,7 @@ async def test_minimal_search_caps_total_and_drops_defaults(records):
     jsonschema.validate(data, search.output_schema)
 
 
-async def test_verify_accepts_identifier_alias_and_reports_match_kind(records):
+async def test_verify_refuses_identifier_alias_and_reports_match_kind(records):
     bare = {k: v for k, v in records["crossref"].items() if k != "abstract"}
 
     def handler(request):
@@ -671,10 +671,8 @@ async def test_verify_accepts_identifier_alias_and_reports_match_kind(records):
             tools = {t.name: t for t in (await client.list_tools()).tools}
             assert all("Example:" in t.description for t in tools.values())
             assert "NEVER checks whether the paper supports" in tools["verify-citation"].description
-            alias = await client.call_tool("verify-citation", {"identifier": "10.1234/example"})
-            both = await client.call_tool(
-                "verify-citation", {"identifier": "10.1234/example", "citation": "10.1234/example"}
-            )
+            alias = await client.call_tool("verify-citation", {"citation": "10.1234/example"})
+            both = await client.call_tool("verify-citation", {"identifier": "10.1234/example"})
             matched = await client.call_tool(
                 "verify-citation",
                 {"citation": "10.1234/example", "expected_title": "Reliable Research & Data"},
@@ -755,3 +753,15 @@ def test_only_serpapi_api_key_configures_serpapi(monkeypatch):
     monkeypatch.setenv("SERP_API_KEY", "x")
     monkeypatch.setenv("SERPAPI_KEY", "y")
     assert not Settings.from_env().serpapi_api_key
+
+
+def test_skill_load_refuses_crlf_skill_md(tmp_path, monkeypatch):
+    import pancite.skills as skills
+
+    good = skills.package_data.files("pancite") / "skill_files" / "evidence-policy" / "SKILL.md"
+    target = tmp_path / "skill_files" / "evidence-policy"
+    target.mkdir(parents=True)
+    (target / "SKILL.md").write_bytes(good.read_bytes().replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(skills.package_data, "files", lambda _package: tmp_path)
+    with pytest.raises(ValueError, match="Skill evidence-policy"):
+        skills.Skill.load("pancite", "evidence-policy")

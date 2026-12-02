@@ -114,7 +114,7 @@ ReferenceFile = Annotated[
         file_schema(
             "Experimental (io.modelcontextprotocol/files): a file holding one reference, sent "
             "inline as base64 data. BibTeX with one entry, RIS or CSL-JSON with one record, or "
-            "text with a DOI or ID. Provide exactly one of citation, identifier or file.",
+            "text with a DOI or ID. Provide exactly one of citation or file.",
             REFERENCE_ACCEPT,
         )
     ),
@@ -585,8 +585,7 @@ def create_server(
                 min_length=1,
                 max_length=100000,
                 description="DOI, arXiv ID or other namespaced ID, one BibTeX entry, or a title "
-                "(titles return candidates only). Provide exactly one of citation, identifier "
-                "or file.",
+                "(titles return candidates only). Provide exactly one of citation or file.",
             ),
         ] = None,
         expected_title: Annotated[
@@ -598,26 +597,17 @@ def create_server(
             Field(description="Publication year the citation claims; compared with the source."),
         ] = None,
         providers: Providers = None,
-        identifier: Annotated[
-            Query | None,
-            Field(
-                description="Alias of citation. Provide exactly one of citation, identifier or "
-                "file."
-            ),
-        ] = None,
         file: ReferenceFile = None,
     ) -> VerificationResult:
-        """Check that a citation's identifier exists and, if expected_title/expected_year are given, that they match the source record. Pass a DOI/arXiv/PMID or one BibTeX entry as citation (identifier is accepted as an alias). status=verified with match=identifier means the ID resolved; match=metadata means the supplied title/year also matched. It NEVER checks whether the paper supports a claim (claim_support is always not_checked). Title-only input returns ambiguous candidates. Provider outages are distinct from missing records. Example: {"citation": "10.1038/nature14539", "expected_title": "Deep learning", "expected_year": 2015}"""
-        if sum(map(bool, (citation, identifier, file))) != 1:
-            raise ValueError(
-                "Provide exactly one of citation, identifier (an alias of citation) or file."
-            )
+        """Check that a citation's identifier exists and, if expected_title/expected_year are given, that they match the source record. Pass a DOI/arXiv/PMID or one BibTeX entry as citation. status=verified with match=identifier means the ID resolved; match=metadata means every supplied expected_title/expected_year matched; supply both to check both. It NEVER checks whether the paper supports a claim (claim_support is always not_checked). Title-only input returns ambiguous candidates. Provider outages are distinct from missing records. Example: {"citation": "10.1038/nature14539", "expected_title": "Deep learning", "expected_year": 2015}"""
+        if bool(citation) == bool(file):
+            raise ValueError("Provide exactly one of citation or file.")
         if file:
             citation, title, year = read_reference(*read_file(file, REFERENCE_ACCEPT))
             expected_title = expected_title or title
             expected_year = expected_year or year
         return await _service(ctx).verify(
-            cast(str, citation or identifier), expected_title, expected_year, _ids(providers)
+            cast(str, citation), expected_title, expected_year, _ids(providers)
         )
 
     @app.resource(

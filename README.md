@@ -291,7 +291,8 @@ It ignores account credentials and only contacts Crossref, DataCite, Europe PMC,
 anonymous Semantic Scholar. Rate limits and network failures are reported as outcomes.
 
 Clients that declare the official MCP Tasks extension (`io.modelcontextprotocol/tasks`) get a task
-from `batch-citations` and from `search-papers` across more than one provider, then poll
+from `batch-citations`, from `search-papers` across more than one provider and from
+`citation-impact` for more than one work, then poll
 `tasks/get` and may stop the work with `tasks/cancel`. A task run has no
 `PANCITE_OPERATION_TIMEOUT` budget and sends no progress notifications. Tasks are kept in server
 memory: they expire an hour after creation, at most 64 exist at once (further calls run
