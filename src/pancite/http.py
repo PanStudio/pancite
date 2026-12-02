@@ -14,6 +14,9 @@ import httpx2 as httpx
 from .config import Settings
 from .models import ProviderIssue, now
 
+# Sources PanCite reaches without any credential; a 401/403 from them is never a key problem.
+KEYLESS_PROVIDERS = frozenset({"crossref", "datacite", "europe_pmc", "arxiv", "unpaywall"})
+
 
 class ProviderError(Exception):
     def __init__(self, provider: str, code: str, message: str, retry_after: float | None = None):
@@ -121,7 +124,10 @@ class HTTP:
                         raise ProviderError(
                             provider,
                             "access_denied",
-                            "Check the API key, quota, and institutional entitlement.",
+                            f"Provider refused access (HTTP {status}); it needs no API key, so "
+                            "this is a block or rate limit on its side or this network."
+                            if provider in KEYLESS_PROVIDERS
+                            else "Check the API key, quota, and institutional entitlement.",
                         )
                     if status >= 300:
                         raise ProviderError(

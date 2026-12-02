@@ -116,3 +116,11 @@ def test_read_reference_takes_one_record_from_ris_or_csl_json():
         read_reference("csl-json", f"[{csl}, {csl}]")
     with pytest.raises(ValueError, match="neither a DOI nor a title"):
         read_reference("csl-json", '{"type": "book"}')
+
+
+def test_a_record_without_authors_never_claims_a_complete_author_list():
+    from pancite.models import Paper
+
+    paper = Paper(id="doi:10.58505/cwbo6951", title="Review 2", authors=[], authors_complete=True)
+    assert paper.authors_complete is False
+    assert Paper(id="x", title="t").authors_complete is False
