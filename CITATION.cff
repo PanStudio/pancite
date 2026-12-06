@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use PanCite in your work, please cite it using the metadata below."
+type: software
+title: "PanCite"
+abstract: >-
+  PanCite is a Model Context Protocol server for scholarly discovery: it searches scholarly sources, verifies references and exports citations with traceable evidence.
+authors:
+  - family-names: Kougkas
+    given-names: Anthony
+    orcid: "https://orcid.org/0000-0003-3943-663X"
+    affiliation: PanStudio
+  - name: PanStudio
+    website: "https://github.com/PanStudio"
+contact:
+  - family-names: Kougkas
+    given-names: Anthony
+    orcid: "https://orcid.org/0000-0003-3943-663X"
+    affiliation: PanStudio
+repository-code: "https://github.com/PanStudio/pancite"
+url: "https://pypi.org/project/pancite/"
+license: Apache-2.0
+version: "0.4.0"
+date-released: "2026-12-01"
+keywords:
+  - "citations"
+  - "bibliography"
+  - "scholarly search"
+  - "Model Context Protocol"
