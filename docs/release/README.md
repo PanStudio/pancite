@@ -11,6 +11,7 @@ manifests from it.
 |---|---|
 | `release/product.json` | Canonical product metadata and release authorization |
 | `server.json` | Official MCP Registry metadata for the PyPI artifact |
+| `CITATION.cff` | Citation metadata; `prepare_release.py` sets its `version` and dates a new version the day it runs |
 | README `mcp-name` marker | PyPI package ownership evidence for `io.github.PanStudio/pancite` |
 | `pancode/` | The Agent Plugin: Agent Plugins 1.0.0 `plugin.json` and `mcp.json` only |
 | `.claude-plugin/`, `.codex-plugin/`, `.mcp.json` | Claude Code and Codex plugin manifests for the repository root |
