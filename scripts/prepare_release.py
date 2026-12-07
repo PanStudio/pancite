@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import re
 import tomllib
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,6 +107,15 @@ PanCode's hub still declares this server under its former id, `cite-nexus`. Unti
 plugin as `pancite`, installing both this plugin and the hub's `cite-nexus` plugin starts two
 copies of the server.
 """
+
+
+def citation(version: str) -> str:
+    """CITATION.cff with this version; a new version is dated the day it is prepared."""
+    text = (ROOT / "CITATION.cff").read_text()
+    if re.search(rf'^version: "{re.escape(version)}"$', text, re.M):
+        return text
+    text = re.sub(r'^version: ".*"$', f'version: "{version}"', text, flags=re.M)
+    return re.sub(r'^date-released: ".*"$', f'date-released: "{date.today()}"', text, flags=re.M)
 
 
 def outputs() -> dict[str, str]:
@@ -241,6 +252,7 @@ def outputs() -> dict[str, str]:
     rendered["pancode/LICENSE"] = (ROOT / "LICENSE").read_text()
     rendered["pancode/NOTICE"] = (ROOT / "NOTICE").read_text()
     rendered["pancode/README.md"] = PANCODE_README.format(version=version)
+    rendered["CITATION.cff"] = citation(version)
     return rendered
 
 

@@ -300,8 +300,14 @@ tasks, local libraries and further licensed providers.
 
 See [data handling](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/data-handling.md) before configuring optional providers or hosting.
 
+## Citing
+
+To cite PanCite in your work, use GitHub's **Cite this repository** button on [the repository page](https://github.com/PanStudio/pancite). It gives APA and BibTeX entries from the repository's `CITATION.cff`.
+
 ## License
 
-[Apache-2.0](https://github.com/PanStudio/pancite/blob/v0.4.0/LICENSE). Copyright 2026 PanStudio; see [NOTICE](https://github.com/PanStudio/pancite/blob/v0.4.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
+[Apache-2.0](https://github.com/PanStudio/pancite/blob/v0.4.0/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/PanStudio/pancite/blob/v0.4.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
+
+Part of PanStudio. Questions: contact@pancode.dev
 
 <!-- mcp-name: io.github.PanStudio/pancite -->
