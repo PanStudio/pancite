@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 — 2026-12-01
+## 0.5.0 — 2026-12-13
 
 PanCite 0.5.0 moves its MCP skills to packaged `SKILL.md` files, removes the remaining legacy
 surface and tightens provider error and author-completeness reporting. Five changes can break a
