@@ -1,6 +1,6 @@
 # PanCite MCP
 
-<img src="https://raw.githubusercontent.com/PanStudio/pancite/v0.4.0/assets/pancite.svg" alt="PanCite" width="88" height="88" align="right">
+<img src="https://raw.githubusercontent.com/PanStudio/pancite/v0.5.0/assets/pancite.svg" alt="PanCite" width="88" height="88" align="right">
 
 **Scholarly discovery and citations with evidence you can trace.**
 
@@ -12,13 +12,12 @@ asking a language model to invent the missing fields.
 This is a citation and metadata service for the assistant you already use. It works alongside
 reference managers such as Zotero and writing environments that support MCP.
 
-**PanCite 0.4.0** includes the MCP service and the `pancite-panwrite` companion.
-The PanWrite integration needs a PanWrite release that speaks `pancite.panwrite/v1`. Marketplace listings and native
-client plugin qualification are tracked independently.
+**PanCite 0.5.0** includes the MCP service and the `pancite-panwrite` companion.
+The PanWrite integration needs a PanWrite release that speaks `pancite.panwrite/v1`.
 
-[Quick start](#quick-start) · [PanWrite integration](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/panwrite.md) ·
-[Provider guide](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/providers.md) · [Troubleshooting](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/troubleshooting.md) ·
-[Release information](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/release/README.md)
+[Quick start](#quick-start) · [PanWrite integration](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/panwrite.md) ·
+[Provider guide](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/providers.md) · [Troubleshooting](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/troubleshooting.md) ·
+[Release information](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/release/README.md)
 
 - **Useful without credentials:** Crossref, DataCite and Europe PMC are the default search sources.
   arXiv and Semantic Scholar are also available without mandatory keys.
@@ -36,8 +35,8 @@ client plugin qualification are tracked independently.
 Python 3.11+ and [uv](https://docs.astral.sh/uv/) are required.
 
 ```bash
-uvx --from pancite==0.4.0 pancite --version
-uvx --from pancite==0.4.0 pancite --no-env-file --list-providers
+uvx --from pancite==0.5.0 pancite --version
+uvx --from pancite==0.5.0 pancite --no-env-file --list-providers
 ```
 
 For an MCP client with a `mcpServers` configuration:
@@ -47,7 +46,7 @@ For an MCP client with a `mcpServers` configuration:
   "mcpServers": {
     "pancite": {
       "command": "uvx",
-      "args": ["--from", "pancite==0.4.0", "pancite", "--no-env-file"]
+      "args": ["--from", "pancite==0.5.0", "pancite", "--no-env-file"]
     }
   }
 }
@@ -61,17 +60,17 @@ its dependencies.
 For a persistent installation, including the PanWrite companion:
 
 ```bash
-uv tool install pancite==0.4.0
+uv tool install pancite==0.5.0
 pancite-panwrite --check
 ```
 
 The diagnostic starts the actual MCP service and lists providers without querying vendor APIs.
-See the [PanWrite setup](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/panwrite.md) for the separate integration and executable-path setting.
+See the [PanWrite setup](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/panwrite.md) for the separate integration and executable-path setting.
 
 For local HTTP clients:
 
 ```bash
-uvx --from pancite==0.4.0 pancite --no-env-file --transport streamable-http --port 8000
+uvx --from pancite==0.5.0 pancite --no-env-file --transport streamable-http --port 8000
 ```
 
 Connect to `http://127.0.0.1:8000/mcp`. The CLI binds only to loopback and serves a single trust
@@ -127,7 +126,7 @@ documentation links without testing access or revealing key values.
 
 Use PanCite to build a literature shortlist, repair an uncertain reference, check the source
 behind a citation count, or prepare a bibliography for your writing tool. For a full writing
-workflow, the [PanWrite companion](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/panwrite.md) connects discovery to evidence tables, outlines
+workflow, the [PanWrite companion](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/panwrite.md) connects discovery to evidence tables, outlines
 and manuscript work while keeping candidate references visible for review.
 
 Ask your assistant to use the tools directly, or start with the `literature-review` and
@@ -166,7 +165,7 @@ Ask your assistant to use the tools directly, or start with the `literature-revi
 | `citation-impact` | Citation and influential-citation counts for 1–25 works by identifier or checked title match; Semantic Scholar first, OpenAlex as fallback |
 | `find-open-access` | Find source-reported OA locations, with optional Unpaywall enrichment |
 | `enhance-citation` | Normalize BibTeX formatting while preserving supplied bibliographic facts |
-| `find-scholar-id` | Legacy Scholar discovery through SerpAPI or SearchApi; returns candidates for review |
+| `find-scholar-id` | Google Scholar discovery through SerpAPI or SearchApi; returns candidates for review |
 
 `search-papers` defaults to 10 results **per provider**, not 10 overall. Results interleave each
 provider's ranking, then merge compatible records. `limit` is 1–50, or at most 20 when using
@@ -198,12 +197,14 @@ retrieved. An explicit `providers` list instead checks each compatible selected 
 retains evidence and disagreements. Native identifiers route to their corresponding source.
 A title search always returns candidates; it never silently declares the first result a match.
 
-Read the MCP resources `pancite://methodology`, `pancite://providers` and
-`pancite://workflows` for machine-accessible guidance. Clients that support the
-`io.modelcontextprotocol/skills` extension also get four skills through `skills/list`:
-`evidence-policy`, `research-workflows`, `literature-review` and `bibliography-audit`. Each
-`SKILL.md` is readable as a `skill://pancite/<name>/SKILL.md` resource, and the listing carries
-its SHA-256 digest and size.
+Read the MCP resources `pancite://methodology` and `pancite://providers` for
+machine-accessible guidance. Clients that support the `io.modelcontextprotocol/skills`
+extension also get three skills through `skills/list`: `evidence-policy`, `literature-review`
+and `bibliography-audit`. Each `SKILL.md` ships inside the package under
+`pancite/skill_files/<name>/` and is readable as a `skill://pancite/<name>/SKILL.md` resource,
+and the listing carries its SHA-256 digest and size. `pancite://methodology` serves the
+`evidence-policy` body, and the `literature-review` and `bibliography-audit` prompts embed their
+skill's body, so every surface reads the same text.
 
 File arguments are experimental and follow the draft `io.modelcontextprotocol/files` extension.
 `verify-citation` (one BibTeX entry, RIS record or CSL-JSON item, or text holding an identifier)
@@ -256,8 +257,8 @@ bounded and partitions responses by credentials. Responses larger than 8 MB are 
 `Retry-After` cooldowns return a provider issue instead of holding the call open. Keys and upstream
 error bodies are excluded from tool errors. Local stderr logging keeps stdout clean for MCP.
 
-See [provider details](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/providers.md), [migration notes](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/migration.md), and
-[product direction](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/product-direction.md) for access nuances and boundaries.
+See [provider details](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/providers.md) and
+[product direction](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/product-direction.md) for access nuances and boundaries.
 
 ## Development and verification
 
@@ -290,15 +291,16 @@ It ignores account credentials and only contacts Crossref, DataCite, Europe PMC,
 anonymous Semantic Scholar. Rate limits and network failures are reported as outcomes.
 
 Clients that declare the official MCP Tasks extension (`io.modelcontextprotocol/tasks`) get a task
-from `batch-citations` and from `search-papers` across more than one provider, then poll
+from `batch-citations`, from `search-papers` across more than one provider and from
+`citation-impact` for more than one work, then poll
 `tasks/get` and may stop the work with `tasks/cancel`. A task run has no
 `PANCITE_OPERATION_TIMEOUT` budget and sends no progress notifications. Tasks are kept in server
 memory: they expire an hour after creation, at most 64 exist at once (further calls run
 directly), and a restart loses them. Any client holding a task ID can read or cancel that task.
-Other clients get the result directly, with progress and cancellation. [The roadmap](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/product-direction.md) describes the criteria for adding durable
+Other clients get the result directly, with progress and cancellation. [The roadmap](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/product-direction.md) describes the criteria for adding durable
 tasks, local libraries and further licensed providers.
 
-See [data handling](https://github.com/PanStudio/pancite/blob/v0.4.0/docs/data-handling.md) before configuring optional providers or hosting.
+See [data handling](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/data-handling.md) before configuring optional providers or hosting.
 
 ## Citing
 
@@ -306,7 +308,7 @@ To cite PanCite in your work, use GitHub's **Cite this repository** button on [t
 
 ## License
 
-[Apache-2.0](https://github.com/PanStudio/pancite/blob/v0.4.0/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/PanStudio/pancite/blob/v0.4.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
+[Apache-2.0](https://github.com/PanStudio/pancite/blob/v0.5.0/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/PanStudio/pancite/blob/v0.5.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
 
 Part of PanStudio. Questions: contact@pancode.dev
 

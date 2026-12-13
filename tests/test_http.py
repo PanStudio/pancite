@@ -83,6 +83,22 @@ async def test_http_errors_do_not_leak_response_or_key(status, code):
     assert "secret" not in str(caught.value)
 
 
+@pytest.mark.parametrize("status", [401, 403])
+async def test_access_denied_blames_a_key_only_for_keyed_providers(status):
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(status))
+    ) as client:
+        http = HTTP(Settings(retries=0), client)
+        with pytest.raises(ProviderError) as keyless:
+            await http.get("arxiv", "https://export.arxiv.org/api/query")
+        with pytest.raises(ProviderError) as keyed:
+            await http.get("scopus", "https://api.elsevier.com/")
+    assert keyless.value.issue.code == keyed.value.issue.code == "access_denied"
+    assert "API key" not in keyless.value.issue.message.replace("needs no API key", "")
+    assert f"HTTP {status}" in keyless.value.issue.message
+    assert "API key" in keyed.value.issue.message
+
+
 async def test_timeout_is_sanitized():
     def handler(request):
         raise httpx.ReadTimeout("secret URL", request=request)
@@ -161,3 +177,13 @@ async def test_owned_client_offers_post_handshake_auth_like_the_stdlib_https_cli
         assert created["verify"].check_hostname is True
     finally:
         await http.close()
+
+
+def test_keyed_providers_come_from_the_provider_declarations():
+    from pancite.http import keyed_providers
+    from pancite.providers import PROVIDER_CLASSES
+
+    declared = {p.id for p in PROVIDER_CLASSES if p.credential or p.optional_credential}
+    assert keyed_providers() == declared
+    assert {"semantic_scholar", "openalex", "serpapi", "scopus"} <= declared
+    assert not {"crossref", "datacite", "europe_pmc", "arxiv"} & declared

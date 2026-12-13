@@ -17,6 +17,7 @@ class SemanticScholar(Provider):
     documentation = "https://api.semanticscholar.org/api-docs/graph"
     kinds = ("doi", "arxiv", "pmid", "pmcid", "semantic_scholar")
     capabilities = ("search", "resolve", "citations", "references")
+    optional_credential = True
     root = "https://api.semanticscholar.org/graph/v1/paper"
     fields = "paperId,externalIds,title,authors,year,publicationDate,venue,publicationTypes,journal,abstract,url,citationCount,openAccessPdf,isOpenAccess"
 

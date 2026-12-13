@@ -44,6 +44,8 @@ class Provider:
     documentation = ""
     required_env: tuple[str, ...] = ()
     credential: str | None = None
+    # True when the provider uses an API key if one is configured but does not require it.
+    optional_credential: bool = False
     kinds: tuple[str, ...] = ()
     capabilities: tuple[str, ...] = ("search", "resolve")
     max_limit = 50

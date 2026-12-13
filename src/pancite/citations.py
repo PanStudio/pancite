@@ -31,7 +31,7 @@ def warnings(paper: Paper) -> list[str]:
     result = list(paper.warnings)
     if not paper.authors:
         result.append("The source did not supply authors; none were invented.")
-    if not paper.authors_complete:
+    elif not paper.authors_complete:
         result.append("The source author list may be incomplete; verify it before publication.")
     if paper.year is None:
         result.append("The source did not supply a publication year.")

@@ -58,7 +58,7 @@ async def test_protocol_schemas_resources_prompts_and_errors(mode, records):
                 failed = await client.call_tool(name, arguments)
                 assert failed.is_error, name
             resources = await client.list_resources()
-            assert len(resources.resources) == 7
+            assert len(resources.resources) == 5
             methodology = await client.read_resource("pancite://methodology")
             assert "untrusted" in methodology.contents[0].text
             providers = await client.read_resource("pancite://providers")
@@ -99,7 +99,7 @@ async def test_tools_resources_and_prompts_describe_themselves(mode):
                 array = properties["providers"]["anyOf"][0]
                 assert array["items"]["enum"] == expected
                 assert (array["minItems"], array["maxItems"]) == (1, len(expected))
-            for one, other in [("identifier", "scholar_id"), ("citation", "identifier")]:
+            for one, other in [("citation", "file")]:
                 if one in properties and other in properties:
                     for name in (one, other):
                         assert "exactly one of" in properties[name]["description"]
@@ -213,11 +213,7 @@ def test_cli_provider_listing_never_prints_secret(tmp_path):
 
 def test_cli_reads_only_an_explicitly_named_env_file(tmp_path):
     (tmp_path / ".env").write_text("SERPAPI_API_KEY=from-the-launch-directory\n")
-    env = {
-        k: v
-        for k, v in os.environ.items()
-        if k not in {"SERPAPI_API_KEY", "SERP_API_KEY", "SERPAPI_KEY"}
-    }
+    env = {k: v for k, v in os.environ.items() if k != "SERPAPI_API_KEY"}
 
     def serpapi_available(*extra: str) -> bool:
         result = subprocess.run(
@@ -270,7 +266,6 @@ async def test_skills_manifests_match_the_files_resources_read_returns():
             assert fetched["skill"] == skill
         assert names == [
             "evidence-policy",
-            "research-workflows",
             "literature-review",
             "bibliography-audit",
         ]
@@ -661,7 +656,7 @@ async def test_minimal_search_caps_total_and_drops_defaults(records):
     jsonschema.validate(data, search.output_schema)
 
 
-async def test_verify_accepts_identifier_alias_and_reports_match_kind(records):
+async def test_verify_by_citation_refuses_identifier_and_reports_match_kind(records):
     bare = {k: v for k, v in records["crossref"].items() if k != "abstract"}
 
     def handler(request):
@@ -675,25 +670,25 @@ async def test_verify_accepts_identifier_alias_and_reports_match_kind(records):
             tools = {t.name: t for t in (await client.list_tools()).tools}
             assert all("Example:" in t.description for t in tools.values())
             assert "NEVER checks whether the paper supports" in tools["verify-citation"].description
-            alias = await client.call_tool("verify-citation", {"identifier": "10.1234/example"})
-            both = await client.call_tool(
-                "verify-citation", {"identifier": "10.1234/example", "citation": "10.1234/example"}
+            by_citation = await client.call_tool("verify-citation", {"citation": "10.1234/example"})
+            identifier_refused = await client.call_tool(
+                "verify-citation", {"identifier": "10.1234/example"}
             )
             matched = await client.call_tool(
                 "verify-citation",
                 {"citation": "10.1234/example", "expected_title": "Reliable Research & Data"},
             )
             resolved = await client.call_tool("resolve-paper", {"identifier": "10.1234/noabs"})
-    assert not alias.is_error, alias.content
-    assert alias.structured_content["status"] == "verified"
-    assert alias.structured_content["match"] == "identifier"
-    assert alias.structured_content["claim_support"] == "not_checked"
-    assert both.is_error
+    assert not by_citation.is_error, by_citation.content
+    assert by_citation.structured_content["status"] == "verified"
+    assert by_citation.structured_content["match"] == "identifier"
+    assert by_citation.structured_content["claim_support"] == "not_checked"
+    assert identifier_refused.is_error
     assert matched.structured_content["match"] == "metadata"
     paper = resolved.structured_content["paper"]
     assert paper["abstract"] is None
     assert "Do not infer findings" in paper["abstract_missing_reason"]
-    jsonschema.validate(alias.structured_content, tools["verify-citation"].output_schema)
+    jsonschema.validate(by_citation.structured_content, tools["verify-citation"].output_schema)
 
 
 async def test_citation_impact_tool_returns_its_schema_and_refuses_empty_entries(records):
@@ -722,3 +717,36 @@ async def test_citation_impact_tool_returns_its_schema_and_refuses_empty_entries
         7,
     )
     assert all(r.is_error for r in refused)
+
+
+async def test_every_skill_surface_serves_the_shipped_skill_md():
+    from importlib.resources import files
+
+    root = files("pancite") / "skill_files"
+    shipped = {d.name: (d / "SKILL.md").read_text(encoding="utf-8") for d in root.iterdir()}
+    assert set(shipped) == {"evidence-policy", "literature-review", "bibliography-audit"}
+    bodies = {name: text.split("---\n\n", 1)[1] for name, text in shipped.items()}
+    async with Client(create_server(Settings()), mode="auto", read_timeout_seconds=5) as client:
+        for name, text in shipped.items():
+            read = await client.read_resource(f"skill://pancite/{name}/SKILL.md")
+            assert read.contents[0].text == text
+        methodology = await client.read_resource("pancite://methodology")
+        assert methodology.contents[0].text == bodies["evidence-policy"]
+        review = await client.get_prompt("literature-review", {"topic": "t"})
+        assert bodies["literature-review"] in review.messages[0].content.text
+        audit = await client.get_prompt("bibliography-audit", {"bibliography": "b"})
+        assert bodies["bibliography-audit"] in audit.messages[0].content.text
+
+
+def test_skill_load_accepts_crlf_skill_md_and_serves_lf_text(tmp_path, monkeypatch):
+    import pancite.skills as skills
+
+    good = skills.package_data.files("pancite") / "skill_files" / "evidence-policy" / "SKILL.md"
+    lf = good.read_text(encoding="utf-8").encode("utf-8")
+    assert b"\r" not in lf
+    target = tmp_path / "skill_files" / "evidence-policy"
+    target.mkdir(parents=True)
+    (target / "SKILL.md").write_bytes(lf.replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(skills.package_data, "files", lambda _package: tmp_path)
+    skill = skills.Skill.load("pancite", "evidence-policy")
+    assert skill.skill_md().encode("utf-8") == lf

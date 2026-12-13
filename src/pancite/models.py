@@ -84,6 +84,13 @@ class Paper(Model):
     field_sources: dict[str, list[str]] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
 
+    @model_validator(mode="after")
+    def _no_authors_is_not_complete(self) -> Self:
+        # An empty author list is missing data, never a complete list.
+        if not self.authors:
+            self.authors_complete = False
+        return self
+
 
 class ProviderIssue(Model):
     provider: str
