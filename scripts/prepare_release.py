@@ -245,6 +245,36 @@ def outputs() -> dict[str, str]:
             "interface": interface,
         },
         ".mcp.json": {"mcpServers": {"pancite": {"type": "stdio", **server}}},
+        # Repository marketplaces, so both hosts can install the root plugin from GitHub.
+        ".claude-plugin/marketplace.json": {
+            "name": product["slug"],
+            "owner": {"name": "PanStudio"},
+            "metadata": {"description": product["short_description"]},
+            "plugins": [
+                {
+                    "name": product["slug"],
+                    "source": "./",
+                    "description": product["short_description"],
+                    "author": product["author"],
+                    "homepage": product["repository"],
+                    "repository": product["repository"],
+                    "license": product["license"],
+                    "category": "productivity",
+                }
+            ],
+        },
+        ".agents/plugins/marketplace.json": {
+            "name": product["slug"],
+            "interface": {"displayName": product["name"]},
+            "plugins": [
+                {
+                    "name": product["slug"],
+                    "source": {"source": "local", "path": "./"},
+                    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+                    "category": "Productivity",
+                }
+            ],
+        },
         # PanCode's plugin fields (timeoutMs, toolActionClasses) are outside the Agent Plugins
         # schema, so this file carries no $schema.
         "pancode/mcp.json": {

@@ -1,0 +1,24 @@
+{
+  "name": "pancite",
+  "owner": {
+    "name": "PanStudio"
+  },
+  "metadata": {
+    "description": "Search scholarly sources, verify references, and export citations with traceable evidence."
+  },
+  "plugins": [
+    {
+      "name": "pancite",
+      "source": "./",
+      "description": "Search scholarly sources, verify references, and export citations with traceable evidence.",
+      "author": {
+        "name": "Anthony Kougkas",
+        "url": "https://github.com/akougkas"
+      },
+      "homepage": "https://github.com/PanStudio/pancite",
+      "repository": "https://github.com/PanStudio/pancite",
+      "license": "Apache-2.0",
+      "category": "productivity"
+    }
+  ]
+}

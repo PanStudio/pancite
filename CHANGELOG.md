@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Claude Code and Codex can add this repository as a plugin marketplace and install PanCite from
+  it. `scripts/prepare_release.py` generates `.claude-plugin/marketplace.json` and
+  `.agents/plugins/marketplace.json`.
+
 ## 0.5.0 — 2026-12-13
 
 PanCite 0.5.0 moves its MCP skills to packaged `SKILL.md` files, removes the remaining legacy

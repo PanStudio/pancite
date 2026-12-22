@@ -79,12 +79,18 @@ own deployment integration; the CLI does not supply those features.
 
 ### Agent Plugin
 
-The `pancode/` directory is PanCite's Agent Plugin; it launches this release with `uvx`. Claude
-Code and Codex install the repository root instead, from `.claude-plugin/`, `.codex-plugin/` and
-`.mcp.json`, with the same launch. In PanCode:
+Claude Code and Codex install PanCite straight from this repository:
 
 ```bash
-pancode hub install <checkout>/pancode --user
+claude plugin marketplace add PanStudio/pancite && claude plugin install pancite@pancite
+codex plugin marketplace add PanStudio/pancite && codex plugin add pancite@pancite
+```
+
+PanCode installs the Agent Plugin in `pancode/` from its hub. All three launch this release with
+`uvx`.
+
+```bash
+pancode hub install plugin:pancite
 pancode mcp trust pancite
 pancode mcp trust pancite --surface   # prints the digest; repeat with --hash <digest>
 ```
