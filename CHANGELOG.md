@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 — 2026-12-23
 
+- PanCite is now at https://github.com/panmorphic/pancite, and its MCP Registry name is
+  `io.github.panmorphic/pancite`. The PyPI name is unchanged, and so are the tools. If you installed
+  the plugin from `PanStudio/pancite`, remove that marketplace and add `panmorphic/pancite`.
 - Claude Code and Codex can add this repository as a plugin marketplace and install PanCite from
   it. `scripts/prepare_release.py` generates `.claude-plugin/marketplace.json` and
   `.agents/plugins/marketplace.json`.

@@ -1,6 +1,6 @@
 [project]
 name = "pancite"
-version = "0.5.0"
+version = "0.5.1"
 description = "Search scholarly sources, verify references, and export citations with traceable evidence."
 readme = "README.md"
 requires-python = ">=3.11"

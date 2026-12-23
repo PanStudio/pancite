@@ -1,6 +1,6 @@
 # PanCite MCP
 
-<img src="https://raw.githubusercontent.com/panmorphic/pancite/v0.5.0/assets/pancite.svg" alt="PanCite" width="88" height="88" align="right">
+<img src="https://raw.githubusercontent.com/panmorphic/pancite/v0.5.1/assets/pancite.svg" alt="PanCite" width="88" height="88" align="right">
 
 **Scholarly discovery and citations with evidence you can trace.**
 
@@ -12,12 +12,12 @@ asking a language model to invent the missing fields.
 This is a citation and metadata service for the assistant you already use. It works alongside
 reference managers such as Zotero and writing environments that support MCP.
 
-**PanCite 0.5.0** includes the MCP service and the `pancite-panwrite` companion.
+**PanCite 0.5.1** includes the MCP service and the `pancite-panwrite` companion.
 The PanWrite integration needs a PanWrite release that speaks `pancite.panwrite/v1`.
 
-[Quick start](#quick-start) · [PanWrite integration](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/panwrite.md) ·
-[Provider guide](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/providers.md) · [Troubleshooting](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/troubleshooting.md) ·
-[Release information](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/release/README.md)
+[Quick start](#quick-start) · [PanWrite integration](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/panwrite.md) ·
+[Provider guide](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/providers.md) · [Troubleshooting](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/troubleshooting.md) ·
+[Release information](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/release/README.md)
 
 - **Useful without credentials:** Crossref, DataCite and Europe PMC are the default search sources.
   arXiv and Semantic Scholar are also available without mandatory keys.
@@ -35,8 +35,8 @@ The PanWrite integration needs a PanWrite release that speaks `pancite.panwrite/
 Python 3.11+ and [uv](https://docs.astral.sh/uv/) are required.
 
 ```bash
-uvx --from pancite==0.5.0 pancite --version
-uvx --from pancite==0.5.0 pancite --no-env-file --list-providers
+uvx --from pancite==0.5.1 pancite --version
+uvx --from pancite==0.5.1 pancite --no-env-file --list-providers
 ```
 
 For an MCP client with a `mcpServers` configuration:
@@ -46,7 +46,7 @@ For an MCP client with a `mcpServers` configuration:
   "mcpServers": {
     "pancite": {
       "command": "uvx",
-      "args": ["--from", "pancite==0.5.0", "pancite", "--no-env-file"]
+      "args": ["--from", "pancite==0.5.1", "pancite", "--no-env-file"]
     }
   }
 }
@@ -60,17 +60,17 @@ its dependencies.
 For a persistent installation, including the PanWrite companion:
 
 ```bash
-uv tool install pancite==0.5.0
+uv tool install pancite==0.5.1
 pancite-panwrite --check
 ```
 
 The diagnostic starts the actual MCP service and lists providers without querying vendor APIs.
-See the [PanWrite setup](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/panwrite.md) for the separate integration and executable-path setting.
+See the [PanWrite setup](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/panwrite.md) for the separate integration and executable-path setting.
 
 For local HTTP clients:
 
 ```bash
-uvx --from pancite==0.5.0 pancite --no-env-file --transport streamable-http --port 8000
+uvx --from pancite==0.5.1 pancite --no-env-file --transport streamable-http --port 8000
 ```
 
 Connect to `http://127.0.0.1:8000/mcp`. The CLI binds only to loopback and serves a single trust
@@ -132,7 +132,7 @@ documentation links without testing access or revealing key values.
 
 Use PanCite to build a literature shortlist, repair an uncertain reference, check the source
 behind a citation count, or prepare a bibliography for your writing tool. For a full writing
-workflow, the [PanWrite companion](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/panwrite.md) connects discovery to evidence tables, outlines
+workflow, the [PanWrite companion](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/panwrite.md) connects discovery to evidence tables, outlines
 and manuscript work while keeping candidate references visible for review.
 
 Ask your assistant to use the tools directly, or start with the `literature-review` and
@@ -263,8 +263,8 @@ bounded and partitions responses by credentials. Responses larger than 8 MB are 
 `Retry-After` cooldowns return a provider issue instead of holding the call open. Keys and upstream
 error bodies are excluded from tool errors. Local stderr logging keeps stdout clean for MCP.
 
-See [provider details](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/providers.md) and
-[product direction](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/product-direction.md) for access nuances and boundaries.
+See [provider details](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/providers.md) and
+[product direction](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/product-direction.md) for access nuances and boundaries.
 
 ## Development and verification
 
@@ -303,10 +303,10 @@ from `batch-citations`, from `search-papers` across more than one provider and f
 `PANCITE_OPERATION_TIMEOUT` budget and sends no progress notifications. Tasks are kept in server
 memory: they expire an hour after creation, at most 64 exist at once (further calls run
 directly), and a restart loses them. Any client holding a task ID can read or cancel that task.
-Other clients get the result directly, with progress and cancellation. [The roadmap](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/product-direction.md) describes the criteria for adding durable
+Other clients get the result directly, with progress and cancellation. [The roadmap](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/product-direction.md) describes the criteria for adding durable
 tasks, local libraries and further licensed providers.
 
-See [data handling](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/data-handling.md) before configuring optional providers or hosting.
+See [data handling](https://github.com/panmorphic/pancite/blob/v0.5.1/docs/data-handling.md) before configuring optional providers or hosting.
 
 ## Citing
 
@@ -314,7 +314,7 @@ To cite PanCite in your work, use GitHub's **Cite this repository** button on [t
 
 ## License
 
-[Apache-2.0](https://github.com/panmorphic/pancite/blob/v0.5.0/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/panmorphic/pancite/blob/v0.5.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
+[Apache-2.0](https://github.com/panmorphic/pancite/blob/v0.5.1/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/panmorphic/pancite/blob/v0.5.1/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
 
 Part of Panmorphic. Questions: contact@pancode.dev
 
