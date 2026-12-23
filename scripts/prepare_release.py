@@ -81,7 +81,7 @@ PanCode passes an MCP server only a safe allowlist of environment variables, so 
 in your shell reaches this server, and the plugin sets none. The free providers need no key. To
 use a keyed or metered provider, write your own user-scope server declaration with the keys in
 its `env`. Choosing such a provider accepts that provider's terms; see
-[providers](https://github.com/PanStudio/pancite/blob/v{version}/docs/providers.md).
+[providers](https://github.com/panmorphic/pancite/blob/v{version}/docs/providers.md).
 
 ## Claude Code and Codex
 
@@ -248,7 +248,7 @@ def outputs() -> dict[str, str]:
         # Repository marketplaces, so both hosts can install the root plugin from GitHub.
         ".claude-plugin/marketplace.json": {
             "name": product["slug"],
-            "owner": {"name": "PanStudio"},
+            "owner": {"name": "Panmorphic"},
             "metadata": {"description": product["short_description"]},
             "plugins": [
                 {

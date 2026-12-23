@@ -19,7 +19,7 @@ companion is a separate Python installation; adding the PanWrite backend does no
 
 ## Develop and verify the paired checkouts
 
-With PanCite and [PanWrite](https://github.com/PanStudio/panwrite) checked out side by side:
+With PanCite and [PanWrite](https://github.com/panmorphic/panwrite) checked out side by side:
 
 ```bash
 cd pancite

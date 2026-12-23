@@ -104,12 +104,12 @@ the CLI no longer reads `./.env` implicitly, and the 0.1 Python helper modules a
 
 ## 0.3.0 — 2026-11-26
 
-CiteNexus is now PanCite, published by PanStudio. This release renames every identifier and
+CiteNexus is now PanCite. This release renames every identifier and
 adds no aliases for the old names. Tool names, tool behavior and provider IDs are unchanged.
 
 - The PyPI project is `pancite`; `cite-nexus-mcp` receives no further releases. Install with
   `uv tool install pancite==0.3.0` or launch with `uvx --from pancite==0.3.0 pancite`.
-- The repository moved to https://github.com/PanStudio/pancite and the official MCP Registry
+- The repository moved to https://github.com/panmorphic/pancite and the official MCP Registry
   name is `io.github.PanStudio/pancite`.
 - The `cite-nexus-mcp` and `cite-nexus-wtfp` commands are now `pancite` and `pancite-panwrite`.
 - The Python import package `cite_nexus_mcp` is now `pancite`.
@@ -124,7 +124,7 @@ adds no aliases for the old names. Tool names, tool behavior and provider IDs ar
   `citeNexus`. PanWrite selects it with `--backend=pancite` and finds it through
   `PANWRITE_PANCITE_COMMAND`. PanWrite releases that expect `cite-nexus.wtfp/v1` do not work with
   this release. `scripts/check_wtfp.py --wtfp-root` is now `scripts/check_panwrite.py --panwrite-root`.
-- The license changes from MIT to Apache-2.0, with a NOTICE file. Copyright is held by PanStudio.
+- The license changes from MIT to Apache-2.0, with a NOTICE file.
 
 ## 0.2.6 — 2026-11-25
 
