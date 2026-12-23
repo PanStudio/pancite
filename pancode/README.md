@@ -52,7 +52,7 @@ PanCode passes an MCP server only a safe allowlist of environment variables, so 
 in your shell reaches this server, and the plugin sets none. The free providers need no key. To
 use a keyed or metered provider, write your own user-scope server declaration with the keys in
 its `env`. Choosing such a provider accepts that provider's terms; see
-[providers](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/providers.md).
+[providers](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/providers.md).
 
 ## Claude Code and Codex
 

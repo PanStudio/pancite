@@ -42,9 +42,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/PanStudio/pancite"
-Repository = "https://github.com/PanStudio/pancite"
-Issues = "https://github.com/PanStudio/pancite/issues"
+Homepage = "https://github.com/panmorphic/pancite"
+Repository = "https://github.com/panmorphic/pancite"
+Issues = "https://github.com/panmorphic/pancite/issues"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

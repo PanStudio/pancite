@@ -1,6 +1,6 @@
 # PanCite MCP
 
-<img src="https://raw.githubusercontent.com/PanStudio/pancite/v0.5.0/assets/pancite.svg" alt="PanCite" width="88" height="88" align="right">
+<img src="https://raw.githubusercontent.com/panmorphic/pancite/v0.5.0/assets/pancite.svg" alt="PanCite" width="88" height="88" align="right">
 
 **Scholarly discovery and citations with evidence you can trace.**
 
@@ -15,9 +15,9 @@ reference managers such as Zotero and writing environments that support MCP.
 **PanCite 0.5.0** includes the MCP service and the `pancite-panwrite` companion.
 The PanWrite integration needs a PanWrite release that speaks `pancite.panwrite/v1`.
 
-[Quick start](#quick-start) · [PanWrite integration](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/panwrite.md) ·
-[Provider guide](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/providers.md) · [Troubleshooting](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/troubleshooting.md) ·
-[Release information](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/release/README.md)
+[Quick start](#quick-start) · [PanWrite integration](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/panwrite.md) ·
+[Provider guide](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/providers.md) · [Troubleshooting](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/troubleshooting.md) ·
+[Release information](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/release/README.md)
 
 - **Useful without credentials:** Crossref, DataCite and Europe PMC are the default search sources.
   arXiv and Semantic Scholar are also available without mandatory keys.
@@ -65,7 +65,7 @@ pancite-panwrite --check
 ```
 
 The diagnostic starts the actual MCP service and lists providers without querying vendor APIs.
-See the [PanWrite setup](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/panwrite.md) for the separate integration and executable-path setting.
+See the [PanWrite setup](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/panwrite.md) for the separate integration and executable-path setting.
 
 For local HTTP clients:
 
@@ -82,8 +82,8 @@ own deployment integration; the CLI does not supply those features.
 Claude Code and Codex install PanCite straight from this repository:
 
 ```bash
-claude plugin marketplace add PanStudio/pancite && claude plugin install pancite@pancite
-codex plugin marketplace add PanStudio/pancite && codex plugin add pancite@pancite
+claude plugin marketplace add panmorphic/pancite && claude plugin install pancite@pancite
+codex plugin marketplace add panmorphic/pancite && codex plugin add pancite@pancite
 ```
 
 PanCode installs the Agent Plugin in `pancode/` from its hub. All three launch this release with
@@ -97,7 +97,7 @@ pancode mcp trust pancite --surface   # prints the digest; repeat with --hash <d
 
 PanCode passes the server no key from your shell. Keyed providers need your own user-scope
 declaration with the keys in its `env`. See the
-[plugin page](https://github.com/PanStudio/pancite/blob/master/pancode/README.md).
+[plugin page](https://github.com/panmorphic/pancite/blob/master/pancode/README.md).
 
 ## Sources and access
 
@@ -132,7 +132,7 @@ documentation links without testing access or revealing key values.
 
 Use PanCite to build a literature shortlist, repair an uncertain reference, check the source
 behind a citation count, or prepare a bibliography for your writing tool. For a full writing
-workflow, the [PanWrite companion](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/panwrite.md) connects discovery to evidence tables, outlines
+workflow, the [PanWrite companion](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/panwrite.md) connects discovery to evidence tables, outlines
 and manuscript work while keeping candidate references visible for review.
 
 Ask your assistant to use the tools directly, or start with the `literature-review` and
@@ -263,15 +263,15 @@ bounded and partitions responses by credentials. Responses larger than 8 MB are 
 `Retry-After` cooldowns return a provider issue instead of holding the call open. Keys and upstream
 error bodies are excluded from tool errors. Local stderr logging keeps stdout clean for MCP.
 
-See [provider details](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/providers.md) and
-[product direction](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/product-direction.md) for access nuances and boundaries.
+See [provider details](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/providers.md) and
+[product direction](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/product-direction.md) for access nuances and boundaries.
 
 ## Development and verification
 
 To work from source:
 
 ```bash
-git clone https://github.com/PanStudio/pancite.git
+git clone https://github.com/panmorphic/pancite.git
 cd pancite
 uv sync --locked
 uv run ruff check src tests scripts
@@ -303,19 +303,19 @@ from `batch-citations`, from `search-papers` across more than one provider and f
 `PANCITE_OPERATION_TIMEOUT` budget and sends no progress notifications. Tasks are kept in server
 memory: they expire an hour after creation, at most 64 exist at once (further calls run
 directly), and a restart loses them. Any client holding a task ID can read or cancel that task.
-Other clients get the result directly, with progress and cancellation. [The roadmap](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/product-direction.md) describes the criteria for adding durable
+Other clients get the result directly, with progress and cancellation. [The roadmap](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/product-direction.md) describes the criteria for adding durable
 tasks, local libraries and further licensed providers.
 
-See [data handling](https://github.com/PanStudio/pancite/blob/v0.5.0/docs/data-handling.md) before configuring optional providers or hosting.
+See [data handling](https://github.com/panmorphic/pancite/blob/v0.5.0/docs/data-handling.md) before configuring optional providers or hosting.
 
 ## Citing
 
-To cite PanCite in your work, use GitHub's **Cite this repository** button on [the repository page](https://github.com/PanStudio/pancite). It gives APA and BibTeX entries from the repository's `CITATION.cff`.
+To cite PanCite in your work, use GitHub's **Cite this repository** button on [the repository page](https://github.com/panmorphic/pancite). It gives APA and BibTeX entries from the repository's `CITATION.cff`.
 
 ## License
 
-[Apache-2.0](https://github.com/PanStudio/pancite/blob/v0.5.0/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/PanStudio/pancite/blob/v0.5.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
+[Apache-2.0](https://github.com/panmorphic/pancite/blob/v0.5.0/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/panmorphic/pancite/blob/v0.5.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
 
 Part of PanStudio. Questions: contact@pancode.dev
 
-<!-- mcp-name: io.github.PanStudio/pancite -->
+<!-- mcp-name: io.github.panmorphic/pancite -->

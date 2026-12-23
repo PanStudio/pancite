@@ -6,8 +6,8 @@
     "name": "Anthony Kougkas",
     "url": "https://github.com/akougkas"
   },
-  "homepage": "https://github.com/PanStudio/pancite",
-  "repository": "https://github.com/PanStudio/pancite",
+  "homepage": "https://github.com/panmorphic/pancite",
+  "repository": "https://github.com/panmorphic/pancite",
   "license": "Apache-2.0",
   "keywords": [
     "mcp",
@@ -29,7 +29,7 @@
     "capabilities": [
       "Read"
     ],
-    "websiteURL": "https://github.com/PanStudio/pancite",
+    "websiteURL": "https://github.com/panmorphic/pancite",
     "brandColor": "#145C53",
     "logo": "./assets/pancite.svg",
     "defaultPrompt": "Search free scholarly sources for my topic, retain source evidence, and verify identifiers before exporting citations."

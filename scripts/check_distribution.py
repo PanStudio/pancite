@@ -66,7 +66,7 @@ def inspect(directory: Path, version: str) -> Path:
         metadata = email.message_from_bytes(archive.read(f"pancite-{version}.dist-info/METADATA"))
         if metadata["Name"] != "pancite" or metadata["Version"] != version:
             raise ValueError("Wheel identity does not match the release")
-        if "mcp-name: io.github.PanStudio/pancite" not in metadata.get_payload():
+        if "mcp-name: io.github.panmorphic/pancite" not in metadata.get_payload():
             raise ValueError("PyPI ownership marker is missing from wheel metadata")
         entries = configparser.ConfigParser()
         entries.read_string(archive.read(f"pancite-{version}.dist-info/entry_points.txt").decode())
