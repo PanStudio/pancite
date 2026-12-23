@@ -316,6 +316,6 @@ To cite PanCite in your work, use GitHub's **Cite this repository** button on [t
 
 [Apache-2.0](https://github.com/panmorphic/pancite/blob/v0.5.0/LICENSE). Copyright 2026 Anthony Kougkas; see [NOTICE](https://github.com/panmorphic/pancite/blob/v0.5.0/NOTICE). Provider content, API access and redistribution remain subject to each source's terms.
 
-Part of PanStudio. Questions: contact@pancode.dev
+Part of Panmorphic. Questions: contact@pancode.dev
 
 <!-- mcp-name: io.github.panmorphic/pancite -->

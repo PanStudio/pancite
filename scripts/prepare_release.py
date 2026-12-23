@@ -248,7 +248,7 @@ def outputs() -> dict[str, str]:
         # Repository marketplaces, so both hosts can install the root plugin from GitHub.
         ".claude-plugin/marketplace.json": {
             "name": product["slug"],
-            "owner": {"name": "PanStudio"},
+            "owner": {"name": "Panmorphic"},
             "metadata": {"description": product["short_description"]},
             "plugins": [
                 {
